@@ -9,7 +9,6 @@
 ## 📋 Sumário
 
 - [Visão Geral](#visão-geral)
-- [Objetivos Educacionais](#objetivos-educacionais)
 - [Arquitetura do Projeto](#arquitetura-do-projeto)
 - [Requisitos Mínimos de Hardware](#requisitos-mínimos-de-hardware)
 - [Pré‑requisitos de Software](#pré‑requisitos-de-software)
