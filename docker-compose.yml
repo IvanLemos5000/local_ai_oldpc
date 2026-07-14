@@ -48,7 +48,9 @@ services:
   # ----------------------
   smarter-router:
     build:
-      context: https://github.com/peva3/SmarterRouter.git#main
+#      context: https://github.com/peva3/SmarterRouter.git#main
+      context: ./smarter-router
+      dockerfile: Dockerfile
     container_name: smarter-router
     restart: unless-stopped
     depends_on:
