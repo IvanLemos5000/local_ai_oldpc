@@ -79,8 +79,8 @@ services:
   # ----------------------
   webapp:
     build:
-      context: ./webapp
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: ./webapp/Dockerfile
     container_name: webapp
     restart: unless-stopped
     depends_on:

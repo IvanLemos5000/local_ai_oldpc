@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ai-app-v2';
+const CACHE_NAME = 'ai-app-v3';
 const ASSETS = [
   '/',
   '/index.html',
@@ -27,11 +27,25 @@ self.addEventListener('activate', event => {
 
 self.addEventListener('fetch', event => {
   const { request } = event;
+  const url = new URL(request.url);
   const isHtmlRequest = request.mode === 'navigate' || request.destination === 'document';
+  const isDynamicApiRequest = url.origin === self.location.origin && (
+    url.pathname.startsWith('/api/') ||
+    url.pathname.startsWith('/v1/') ||
+    url.pathname === '/health'
+  );
+
+  if (isDynamicApiRequest) {
+    event.respondWith(
+      fetch(request, { cache: 'no-store' })
+        .catch(() => caches.match('/index.html'))
+    );
+    return;
+  }
 
   if (isHtmlRequest) {
     event.respondWith(
-      fetch(request)
+      fetch(request, { cache: 'no-store' })
         .then(response => {
           const copy = response.clone();
           caches.open(CACHE_NAME).then(cache => cache.put(request, copy));

@@ -293,9 +293,6 @@
         <label>Modelo:</label>
         <select id="modelSelect">
             <option value="auto">Auto (recomendado)</option>
-            <option value="qwen3.5:2b">Qwen3.5 2B</option>
-            <option value="phi3:mini">Phi-3 Mini</option>
-            <option value="qwen2.5-coder:1.5b">Qwen Coder 1.5B</option>
         </select>
         <button id="checkStatusBtn">Verificar</button>
         <button id="clearChatBtn" class="secondary">Limpar</button>
@@ -386,35 +383,22 @@
         async function refreshModelList() {
             const serverUrl = getServerUrl();
             const selectedModel = modelSelect.value || 'auto';
-            const knownModels = new Set(['auto', 'qwen3.5:2b', 'phi3:mini', 'qwen2.5-coder:1.5b', 'qwen2.5:1.5b', 'deepseek-r1:1.5b']);
+            const ollamaModels = new Set();
 
-            Array.from(modelSelect.options).forEach(option => knownModels.add(option.value));
             modelSelect.innerHTML = '';
             modelSelect.appendChild(buildModelOption('auto', 'Auto (recomendado)'));
 
-            const addModels = (names) => {
-                names.forEach(name => {
-                    if (!name) return;
-                    const normalized = String(name).trim();
-                    if (!normalized || knownModels.has(normalized)) return;
-                    knownModels.add(normalized);
-                });
-            };
-
-            const modelNames = Array.from(knownModels).filter(Boolean).sort((a, b) => {
-                if (a === 'auto') return -1;
-                if (b === 'auto') return 1;
-                return a.localeCompare(b);
-            });
-
-            modelNames.forEach(name => modelSelect.appendChild(buildModelOption(name, name)));
-
             try {
-                const response = await fetch(`${serverUrl}/v1/models`, { cache: 'no-store' });
+                const response = await fetch('/entrypoint-models.txt', { cache: 'no-store' });
                 if (response.ok) {
-                    const data = await response.json();
-                    const names = (data.data || []).map(item => item.id || item.name || item.model).filter(Boolean);
-                    addModels(names);
+                    const text = await response.text();
+                    const names = text.split(/\r?\n/).map(item => String(item).trim()).filter(Boolean);
+                    names.forEach(name => {
+                        const normalized = String(name).trim();
+                        if (normalized) {
+                            ollamaModels.add(normalized);
+                        }
+                    });
                 }
             } catch (e) {}
 
@@ -423,29 +407,17 @@
                 if (response.ok) {
                     const data = await response.json();
                     const names = (data.models || []).map(item => item.name || item.model).filter(Boolean);
-                    addModels(names);
+                    names.forEach(name => {
+                        const normalized = String(name).trim();
+                        if (normalized) {
+                            ollamaModels.add(normalized);
+                        }
+                    });
                 }
             } catch (e) {}
 
-            try {
-                const routerUrl = `${serverUrl}/api/router/v1/models`;
-                const response = await fetch(routerUrl, { cache: 'no-store' });
-                if (response.ok) {
-                    const data = await response.json();
-                    const names = (data.data || []).map(item => item.id || item.name || item.model).filter(Boolean);
-                    addModels(names);
-                }
-            } catch (e) {}
-
-            const finalModels = Array.from(knownModels).filter(Boolean).sort((a, b) => {
-                if (a === 'auto') return -1;
-                if (b === 'auto') return 1;
-                return a.localeCompare(b);
-            });
-
-            modelSelect.innerHTML = '';
-            modelSelect.appendChild(buildModelOption('auto', 'Auto (recomendado)'));
-            finalModels.filter(name => name !== 'auto').forEach(name => modelSelect.appendChild(buildModelOption(name, name)));
+            const finalModels = Array.from(ollamaModels).filter(Boolean).sort((a, b) => a.localeCompare(b));
+            finalModels.forEach(name => modelSelect.appendChild(buildModelOption(name, name)));
 
             if (selectedModel && finalModels.includes(selectedModel)) {
                 modelSelect.value = selectedModel;
