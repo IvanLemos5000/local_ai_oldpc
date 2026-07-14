@@ -28,6 +28,8 @@ services:
     # runtime: nvidia          # <-- Descomente esta linha também
     volumes:
       - ollama_data:/root/.ollama
+    ports:
+      - "11434:11434"
     environment:
       - OLLAMA_HOST=0.0.0.0
       - OLLAMA_KEEP_ALIVE=5m
@@ -60,6 +62,7 @@ services:
       - "8080:11436"
     environment:
       - OLLAMA_BASE_URL=http://ollama:11434
+      - ROUTER_OLLAMA_URL=http://ollama:11434
       - LOG_LEVEL=info
     deploy:
       resources:

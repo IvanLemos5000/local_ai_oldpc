@@ -54,7 +54,7 @@ Tudo configurado para rodar em segundo plano, consumindo poucos recursos e permi
 │  - Perfilamento automático dos modelos             │
 │  - Porta: 8080 (mapeada para 11436 interna)        │
 └────────────────────┬────────────────────────────────┘
-│ OLLAMA_BASE_URL=http://ollama:11434
+│ ROUTER_OLLAMA_URL=http://ollama:11434
 ▼
 ┌─────────────────────────────────────────────────────┐
 │                  Ollama (Container)                 │
