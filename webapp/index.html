@@ -14,12 +14,13 @@
             font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
         }
         body {
-            background: #f5f5f5;
+            background: linear-gradient(135deg, #f5f7fb 0%, #e8eefb 100%);
             display: flex;
             justify-content: center;
             align-items: center;
             min-height: 100vh;
             margin: 0;
+            padding: 12px;
         }
         .app-container {
             width: 100%;
@@ -29,13 +30,14 @@
             background: white;
             display: flex;
             flex-direction: column;
-            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+            box-shadow: 0 20px 45px rgba(26, 26, 46, 0.16);
+            border-radius: 24px;
             position: relative;
             overflow: hidden;
         }
         /* Header */
         .header {
-            background: #1a1a2e;
+            background: linear-gradient(135deg, #1a1a2e 0%, #2b2b49 100%);
             color: white;
             padding: 16px 20px;
             display: flex;
@@ -43,19 +45,30 @@
             align-items: center;
             flex-shrink: 0;
         }
+        .header-title {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
         .header h1 {
             font-size: 18px;
-            font-weight: 600;
+            font-weight: 700;
             display: flex;
             align-items: center;
             gap: 8px;
         }
+        .header-subtitle {
+            font-size: 12px;
+            opacity: 0.85;
+        }
         .header .status {
             font-size: 12px;
-            opacity: 0.8;
+            opacity: 0.95;
             background: #2d2d44;
-            padding: 4px 10px;
-            border-radius: 12px;
+            padding: 5px 10px;
+            border-radius: 999px;
+            font-weight: 600;
+            box-shadow: inset 0 0 0 1px rgba(255,255,255,0.12);
         }
         .header .status.online {
             background: #2e7d32;
@@ -63,15 +76,18 @@
         .header .status.offline {
             background: #b71c1c;
         }
+        .header .status.busy {
+            background: #b8860b;
+        }
         /* Configurações */
         .settings-bar {
-            background: #f0f0f0;
+            background: #f8f9fe;
             padding: 10px 16px;
             display: flex;
             flex-wrap: wrap;
             align-items: center;
             gap: 8px;
-            border-bottom: 1px solid #ddd;
+            border-bottom: 1px solid #e5e7eb;
             flex-shrink: 0;
         }
         .settings-bar label {
@@ -92,9 +108,39 @@
             color: white;
             border: none;
             padding: 6px 12px;
-            border-radius: 4px;
+            border-radius: 999px;
             font-size: 12px;
             cursor: pointer;
+            transition: transform 0.15s ease, opacity 0.15s ease;
+        }
+        .settings-bar button:hover {
+            transform: translateY(-1px);
+        }
+        .settings-bar button.secondary {
+            background: #eef2ff;
+            color: #374151;
+            border: 1px solid #dbe2fb;
+        }
+        .model-pill {
+            margin-left: auto;
+            font-size: 11px;
+            color: #4b5563;
+            background: #eef2ff;
+            padding: 4px 8px;
+            border-radius: 999px;
+            font-weight: 600;
+            border: 1px solid #dbe2fb;
+        }
+        .model-highlight {
+            width: 100%;
+            margin-top: 8px;
+            padding: 8px 10px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #eef7ff 0%, #f8fbff 100%);
+            color: #183b5b;
+            font-size: 12px;
+            font-weight: 600;
+            border: 1px solid #dbeafe;
         }
         /* Chat messages */
         .chat-area {
@@ -109,11 +155,12 @@
         .message {
             max-width: 85%;
             padding: 10px 14px;
-            border-radius: 16px;
+            border-radius: 18px;
             line-height: 1.5;
             font-size: 15px;
             word-wrap: break-word;
             animation: fadeIn 0.3s ease;
+            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
         }
         .message.user {
             align-self: flex-end;
@@ -123,9 +170,14 @@
         }
         .message.assistant {
             align-self: flex-start;
-            background: #e9e9e9;
+            background: #f3f4f6;
             color: #1a1a2e;
             border-bottom-left-radius: 4px;
+        }
+        .message.welcome {
+            background: #eef7ff;
+            border: 1px solid #dbeafe;
+            color: #183b5b;
         }
         .message .model-tag {
             font-size: 10px;
@@ -141,12 +193,13 @@
         }
         .typing-indicator {
             align-self: flex-start;
-            background: #e9e9e9;
+            background: #f3f4f6;
             padding: 10px 16px;
             border-radius: 16px;
             border-bottom-left-radius: 4px;
             display: flex;
             gap: 4px;
+            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
         }
         .typing-indicator span {
             width: 8px;
@@ -170,24 +223,25 @@
         .input-area {
             padding: 12px 16px;
             background: white;
-            border-top: 1px solid #ddd;
+            border-top: 1px solid #e5e7eb;
             display: flex;
             gap: 8px;
             flex-shrink: 0;
         }
         .input-area textarea {
             flex: 1;
-            border: 1px solid #ccc;
-            border-radius: 20px;
+            border: 1px solid #d1d5db;
+            border-radius: 999px;
             padding: 10px 14px;
             resize: none;
             font-size: 15px;
             outline: none;
             max-height: 100px;
             min-height: 44px;
+            background: #f9fafb;
         }
         .input-area button {
-            background: #1a1a2e;
+            background: linear-gradient(135deg, #1a1a2e 0%, #3b3b66 100%);
             color: white;
             border: none;
             border-radius: 50%;
@@ -199,13 +253,16 @@
             justify-content: center;
             cursor: pointer;
             flex-shrink: 0;
+            box-shadow: 0 6px 16px rgba(26, 26, 46, 0.22);
         }
         .input-area button:disabled {
             opacity: 0.5;
             cursor: not-allowed;
         }
         @media (max-width: 480px) {
+            body { padding: 0; }
             .app-container { max-height: 100vh; border-radius: 0; }
+            .settings-bar { padding: 10px; }
         }
     </style>
 </head>
@@ -214,14 +271,25 @@
 <div class="app-container" id="app">
     <!-- Header -->
     <div class="header">
-        <h1>🤖 IA Local</h1>
-        <span class="status" id="statusBadge">🔴 Offline</span>
+        <div class="header-title">
+            <h1>🤖 IA Local</h1>
+            <div class="header-subtitle" id="statusBanner">Conecte-se ao roteador para começar.</div>
+        </div>
+        <div class="header-actions">
+            <span class="status" id="statusBadge">🔴 Offline</span>
+        </div>
     </div>
 
     <!-- Settings -->
     <div class="settings-bar">
         <label>Servidor:</label>
-        <input type="text" id="serverUrl" value="http://localhost:11436" placeholder="http://IP:11436">
+        <input type="text" id="serverUrl" value="https://localhost" placeholder="https://localhost">
+        <label>Protocolo:</label>
+        <select id="protocolSelect">
+            <option value="https">HTTPS</option>
+            <option value="http">HTTP</option>
+        </select>
+        <button id="applyProtocolBtn">Aplicar</button>
         <label>Modelo:</label>
         <select id="modelSelect">
             <option value="auto">Auto (recomendado)</option>
@@ -230,11 +298,14 @@
             <option value="qwen2.5-coder:1.5b">Qwen Coder 1.5B</option>
         </select>
         <button id="checkStatusBtn">Verificar</button>
+        <button id="clearChatBtn" class="secondary">Limpar</button>
+        <div class="model-pill" id="modelBadge">Modelo: Auto</div>
+        <div class="model-highlight" id="modelHighlight">Modelo ativo: Auto</div>
     </div>
 <!-- Chat -->
     <div class="chat-area" id="chatArea">
-        <div class="message assistant">
-            Olá! Conecte-se ao servidor e comece a conversar.
+        <div class="message assistant welcome">
+            Olá! Conecte-se ao roteador e comece a conversar.
             <span class="model-tag">Assistente</span>
         </div>
     </div>
@@ -253,12 +324,161 @@
         const messageInput = document.getElementById('messageInput');
         const sendBtn = document.getElementById('sendBtn');
         const serverUrlInput = document.getElementById('serverUrl');
+        const protocolSelect = document.getElementById('protocolSelect');
         const modelSelect = document.getElementById('modelSelect');
         const statusBadge = document.getElementById('statusBadge');
+        const statusBanner = document.getElementById('statusBanner');
         const checkStatusBtn = document.getElementById('checkStatusBtn');
+        const clearChatBtn = document.getElementById('clearChatBtn');
+        const modelBadge = document.getElementById('modelBadge');
+        const modelHighlight = document.getElementById('modelHighlight');
+        const applyProtocolBtn = document.getElementById('applyProtocolBtn');
 
         let isWaiting = false;
         let currentStream = null;
+        const defaultServerUrl = window.location.origin || 'https://localhost';
+
+        function getServerUrl() {
+            const value = (serverUrlInput.value || defaultServerUrl).trim();
+            return value.endsWith('/') ? value.slice(0, -1) : value;
+        }
+
+        function getOllamaUrl(serverUrl) {
+            try {
+                const url = new URL(serverUrl);
+                if (url.hostname === 'localhost' || url.hostname === '127.0.0.1') {
+                    return '/api/ollama/api/tags';
+                }
+                return `${url.protocol}//${url.hostname}:11434/api/tags`;
+            } catch (e) {
+                return '/api/ollama/api/tags';
+            }
+        }
+
+        function buildModelOption(value, label) {
+            const option = document.createElement('option');
+            option.value = value;
+            option.textContent = label || value;
+            return option;
+        }
+
+        function updateModelBadge(modelName) {
+            const label = modelName && modelName !== 'auto' ? modelName : 'Auto';
+            modelBadge.textContent = `Modelo: ${label}`;
+            modelHighlight.textContent = `Modelo ativo: ${label}`;
+        }
+
+        function setConnectionState(state, message) {
+            const normalized = state || 'offline';
+            statusBadge.className = `status ${normalized}`;
+            if (normalized === 'online') {
+                statusBadge.textContent = '🟢 Online';
+            } else if (normalized === 'busy') {
+                statusBadge.textContent = '🟡 Respondendo';
+            } else {
+                statusBadge.textContent = '🔴 Offline';
+            }
+            if (message) {
+                statusBanner.textContent = message;
+            }
+        }
+
+        async function refreshModelList() {
+            const serverUrl = getServerUrl();
+            const selectedModel = modelSelect.value || 'auto';
+            const knownModels = new Set(['auto', 'qwen3.5:2b', 'phi3:mini', 'qwen2.5-coder:1.5b', 'qwen2.5:1.5b', 'deepseek-r1:1.5b']);
+
+            Array.from(modelSelect.options).forEach(option => knownModels.add(option.value));
+            modelSelect.innerHTML = '';
+            modelSelect.appendChild(buildModelOption('auto', 'Auto (recomendado)'));
+
+            const addModels = (names) => {
+                names.forEach(name => {
+                    if (!name) return;
+                    const normalized = String(name).trim();
+                    if (!normalized || knownModels.has(normalized)) return;
+                    knownModels.add(normalized);
+                });
+            };
+
+            const modelNames = Array.from(knownModels).filter(Boolean).sort((a, b) => {
+                if (a === 'auto') return -1;
+                if (b === 'auto') return 1;
+                return a.localeCompare(b);
+            });
+
+            modelNames.forEach(name => modelSelect.appendChild(buildModelOption(name, name)));
+
+            try {
+                const response = await fetch(`${serverUrl}/v1/models`, { cache: 'no-store' });
+                if (response.ok) {
+                    const data = await response.json();
+                    const names = (data.data || []).map(item => item.id || item.name || item.model).filter(Boolean);
+                    addModels(names);
+                }
+            } catch (e) {}
+
+            try {
+                const response = await fetch(getOllamaUrl(serverUrl), { cache: 'no-store' });
+                if (response.ok) {
+                    const data = await response.json();
+                    const names = (data.models || []).map(item => item.name || item.model).filter(Boolean);
+                    addModels(names);
+                }
+            } catch (e) {}
+
+            try {
+                const routerUrl = `${serverUrl}/api/router/v1/models`;
+                const response = await fetch(routerUrl, { cache: 'no-store' });
+                if (response.ok) {
+                    const data = await response.json();
+                    const names = (data.data || []).map(item => item.id || item.name || item.model).filter(Boolean);
+                    addModels(names);
+                }
+            } catch (e) {}
+
+            const finalModels = Array.from(knownModels).filter(Boolean).sort((a, b) => {
+                if (a === 'auto') return -1;
+                if (b === 'auto') return 1;
+                return a.localeCompare(b);
+            });
+
+            modelSelect.innerHTML = '';
+            modelSelect.appendChild(buildModelOption('auto', 'Auto (recomendado)'));
+            finalModels.filter(name => name !== 'auto').forEach(name => modelSelect.appendChild(buildModelOption(name, name)));
+
+            if (selectedModel && finalModels.includes(selectedModel)) {
+                modelSelect.value = selectedModel;
+            } else {
+                modelSelect.value = 'auto';
+            }
+
+            updateModelBadge(modelSelect.value);
+        }
+
+        function applySelectedProtocol() {
+            const selectedProtocol = protocolSelect.value || 'https';
+            const currentHost = window.location.hostname || 'localhost';
+            const currentValue = serverUrlInput.value.trim();
+            const base = currentValue && currentValue.startsWith('http') ? currentValue : `${window.location.protocol}//${currentHost}`;
+            try {
+                const url = new URL(base);
+                url.protocol = selectedProtocol === 'https' ? 'https:' : 'http:';
+                if (!url.hostname) {
+                    url.hostname = currentHost;
+                }
+                if (selectedProtocol === 'https' && !url.port) {
+                    url.port = '443';
+                }
+                if (selectedProtocol === 'http' && !url.port) {
+                    url.port = '80';
+                }
+                serverUrlInput.value = url.origin;
+            } catch (e) {
+                serverUrlInput.value = `${selectedProtocol}://${currentHost}`;
+            }
+            saveSettings();
+        }
 
         // Carregar configurações salvas
         function loadSettings() {
@@ -270,6 +490,13 @@
                     if (settings.model) modelSelect.value = settings.model;
                 }
             } catch(e) {}
+            if (!serverUrlInput.value.trim() || serverUrlInput.value === 'http://localhost:11436') {
+                serverUrlInput.value = defaultServerUrl;
+            }
+            const currentProtocol = serverUrlInput.value.startsWith('https://') ? 'https' : 'http';
+            protocolSelect.value = currentProtocol;
+            setConnectionState('offline', 'Conecte-se ao roteador para começar.');
+            updateModelBadge(modelSelect.value || 'auto');
         }
         function saveSettings() {
             try {
@@ -315,6 +542,7 @@
             chatArea.scrollTop = chatArea.scrollHeight;
 
             isWaiting = true;
+            setConnectionState('busy', 'Enviando mensagem para a IA...');
 
             try {
                 const model = modelSelect.value;
@@ -342,18 +570,36 @@
 
                 // Remove indicador de digitação
                 typingDiv.remove();
-// Cria elemento para a resposta do assistente
+                // Cria elemento para a resposta do assistente
                 const assistantDiv = document.createElement('div');
                 assistantDiv.className = 'message assistant';
                 assistantDiv.innerHTML = '';
                 chatArea.appendChild(assistantDiv);
                 chatArea.scrollTop = chatArea.scrollHeight;
 
+                const modelTag = document.createElement('span');
+                modelTag.className = 'model-tag';
+                modelTag.textContent = `modelo: ${model === 'auto' ? 'auto' : model}`;
+                assistantDiv.appendChild(modelTag);
+
+                const updateResponseModel = (modelName) => {
+                    if (!modelName) return;
+                    const resolvedName = String(modelName).trim();
+                    if (!resolvedName) return;
+                    modelTag.textContent = `modelo: ${resolvedName}`;
+                    updateModelBadge(resolvedName);
+                };
+
                 // Processa streaming
-                const reader = response.body.getReader();
+                const reader = response.body?.getReader();
                 const decoder = new TextDecoder();
                 let fullContent = '';
                 let buffer = '';
+                let detectedModel = model === 'auto' ? 'auto' : model;
+
+                if (!reader) {
+                    throw new Error('O servidor não retornou um stream de resposta.');
+                }
 
                 while (true) {
                     const { done, value } = await reader.read();
@@ -364,20 +610,25 @@
 
                     // Processa linhas completas (separadas por \n)
                     let lines = buffer.split('\n');
-                    buffer = lines.pop(); // guarda a última linha incompleta
+                    buffer = lines.pop();
 
                     for (let line of lines) {
                         line = line.trim();
                         if (!line) continue;
-                        if (line.startsWith('data: ')) {
-                            const data = line.substring(6);
+                        if (line.startsWith('data:')) {
+                            const data = line.substring(5).trim();
                             if (data === '[DONE]') continue;
                             try {
                                 const parsed = JSON.parse(data);
                                 const content = parsed.choices?.[0]?.delta?.content;
+                                if (parsed.model) {
+                                    detectedModel = parsed.model;
+                                    updateResponseModel(detectedModel);
+                                }
                                 if (content) {
                                     fullContent += content;
                                     assistantDiv.textContent = fullContent;
+                                    assistantDiv.appendChild(modelTag);
                                     chatArea.scrollTop = chatArea.scrollHeight;
                                 }
                             } catch (e) {
@@ -387,24 +638,30 @@
                     }
                 }
 
-                // Adiciona tag com o modelo usado (se disponível)
-                // O SmarterRouter pode retornar o modelo real no último chunk, mas não temos acesso fácil.
-                // Vamos apenas adicionar uma tag genérica.
-                const modelTag = document.createElement('span');
-                modelTag.className = 'model-tag';
-                modelTag.textContent = `modelo: ${model === 'auto' ? 'auto' : model}`;
-                assistantDiv.appendChild(modelTag);
-
             } catch (error) {
                 // Remove indicador se ainda estiver lá
                 if (typingDiv.parentNode) typingDiv.remove();
                 addMessage(`Erro: ${error.message}`, 'error');
+                setConnectionState('offline', 'Não foi possível concluir a resposta.');
             } finally {
                 isWaiting = false;
                 sendBtn.disabled = false;
                 messageInput.focus();
                 saveSettings();
+                if (!document.querySelector('.message.error')) {
+                    setConnectionState('online', 'Resposta recebida. Pronto para outra pergunta.');
+                }
             }
+        }
+
+        function resetChat() {
+            chatArea.innerHTML = `
+                <div class="message assistant welcome">
+                    Nova conversa iniciada. Envie outra pergunta quando quiser.
+                    <span class="model-tag">Assistente</span>
+                </div>
+            `;
+            chatArea.scrollTop = 0;
         }
 
         // Adicionar mensagem ao chat
@@ -438,17 +695,15 @@
             try {
                 const resp = await fetch(`${serverUrl}/health`, { method: 'GET', signal: controller.signal });
                 if (resp.ok) {
-                    statusBadge.textContent = '🟢 Online';
-                    statusBadge.className = 'status online';
+                    setConnectionState('online', 'Conectado ao roteador. Pronto para responder.');
                     sendBtn.disabled = false;
+                    await refreshModelList();
                 } else {
-                    statusBadge.textContent = '🔴 Offline';
-                    statusBadge.className = 'status offline';
+                    setConnectionState('offline', 'O roteador não respondeu corretamente.');
                     sendBtn.disabled = true;
                 }
             } catch (e) {
-                statusBadge.textContent = '🔴 Offline';
-                statusBadge.className = 'status offline';
+                setConnectionState('offline', 'Não foi possível conectar ao roteador.');
                 sendBtn.disabled = true;
             } finally {
                 clearTimeout(timeoutId);
@@ -457,6 +712,8 @@
 
         // Event listeners
         sendBtn.addEventListener('click', sendMessage);
+        clearChatBtn.addEventListener('click', resetChat);
+        applyProtocolBtn.addEventListener('click', applySelectedProtocol);
         messageInput.addEventListener('keydown', (e) => {
             if (e.key === 'Enter' && !e.shiftKey) {
                 e.preventDefault();
@@ -466,12 +723,16 @@
         checkStatusBtn.addEventListener('click', checkStatus);
 
         // Verifica status ao carregar e a cada 30 segundos
+        refreshModelList();
         checkStatus();
         setInterval(checkStatus, 30000);
 
         // Salvar configurações ao mudar
         serverUrlInput.addEventListener('change', saveSettings);
-        modelSelect.addEventListener('change', saveSettings);
+        modelSelect.addEventListener('change', () => {
+            saveSettings();
+            updateModelBadge(modelSelect.value);
+        });
 
         // PWA: registrar service worker
         if ('serviceWorker' in navigator) {

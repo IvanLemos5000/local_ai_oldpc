@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ai-app-v1';
+const CACHE_NAME = 'ai-app-v2';
 const ASSETS = [
   '/',
   '/index.html',
@@ -26,9 +26,25 @@ self.addEventListener('activate', event => {
 });
 
 self.addEventListener('fetch', event => {
+  const { request } = event;
+  const isHtmlRequest = request.mode === 'navigate' || request.destination === 'document';
+
+  if (isHtmlRequest) {
+    event.respondWith(
+      fetch(request)
+        .then(response => {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
+          return response;
+        })
+        .catch(() => caches.match('/index.html'))
+    );
+    return;
+  }
+
   event.respondWith(
-    caches.match(event.request)
-      .then(response => response || fetch(event.request))
+    caches.match(request)
+      .then(response => response || fetch(request))
       .catch(() => caches.match('/index.html'))
   );
 });

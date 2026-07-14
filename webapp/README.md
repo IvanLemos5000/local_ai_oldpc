@@ -8,29 +8,33 @@ O aplicativo é uma PWA simples que se conecta a um servidor local de IA via API
 - `index.html` — interface principal do chat, estilo e lógica do cliente.
 - `manifest.json` — metadados para instalação em dispositivos móveis e navegadores.
 - `service-worker.js` — cache básico para funcionamento offline/instalação como PWA.
+- `nginx/default.conf` — configuração TLS/HTTPS e proxy para ollama/router.
+- `entrypoint.sh` — gera o certificado self-signed e inicia o nginx.
 
 ## Funcionalidades
 
 - Chat conversacional com assistente local
 - Seleção de modelo e configuração de servidor
+- Busca automática de modelos disponíveis no Ollama
 - Verificação de status do servidor local
 - Indicador de digitação e mensagens de erro
 - PWA com service worker para cache simples
+- HTTPS local com certificado self-signed
 
 ## Como usar
 
 1. Abra `index.html` em um navegador moderno ou acesse o webapp via URL:
 
-   - Localmente: `http://localhost` ou `http://127.0.0.1`
-   - Em outro dispositivo da mesma rede: `http://<IP_DO_SERVIDOR>`
+   - Localmente: `https://localhost` (aceite o aviso de certificado self-signed)
+   - Em outro dispositivo da mesma rede: `https://<IP_DO_SERVIDOR>`
 
 2. No campo `Servidor`, insira a URL do seu backend local, por exemplo:
 
-   `http://localhost:8080`
+   `https://localhost`
 
    ou, se estiver em outro dispositivo na rede:
 
-   `http://192.168.1.100:8080`
+   `https://192.168.1.100`
 
 3. Selecione o modelo desejado ou mantenha em `Auto (recomendado)`.
 4. Clique em `Verificar` para testar o status do servidor.
@@ -133,16 +137,16 @@ docker-compose up -d
 Em seguida, abra o webapp no navegador:
 
 ```text
-http://localhost
+https://localhost
 ```
 
-O serviço webapp serve apenas os arquivos estáticos. O backend de IA local ainda é o SmarterRouter em `http://localhost:8080`.
+O serviço webapp serve os arquivos estáticos e faz proxy para o SmarterRouter e o Ollama. O backend de IA local continua acessível em `http://localhost:8080` para integrações diretas.
 
 Se você quiser testar apenas o webapp sozinho, use:
 
 ```bash
 docker build -t ai-local-webapp ./webapp
-docker run -d -p 80:80 ai-local-webapp
+docker run -d -p 80:80 -p 443:443 ai-local-webapp
 ```
 ---
 

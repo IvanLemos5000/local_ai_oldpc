@@ -14,6 +14,7 @@
 - [Pré‑requisitos de Software](#pré‑requisitos-de-software)
 - [Instalação e Execução](#instalação-e-execução)
 - [Como Usar o Servidor](#como-usar-o-servidor)
+- [Webapp e HTTPS](#webapp-e-https)
 - [Modelos Incluídos e Justificativa](#modelos-incluídos-e-justificativa)
 - [Roteamento Inteligente (SmarterRouter)](#roteamento-inteligente-smarterrouter)
 - [Atualização Automática dos Modelos](#atualização-automática-dos-modelos)
@@ -140,9 +141,9 @@ Instalação e Execução
    Aguarde até ver mensagens como ✅ Todos os modelos disponíveis! e o SmarterRouter iniciar.
 5. Verifique o frontend webapp:
   ```
-   http://localhost
+   https://localhost
    ```
-   O webapp estará disponível na porta 80 e pode ser usado para testar a API localmente.
+   O webapp estará disponível em HTTPS com um certificado autoassinado local. O navegador pode mostrar um aviso de segurança, que é esperado em ambiente local.
 6. Teste a saúde do serviço:
   ```
    curl http://localhost:8080/health
@@ -154,6 +155,14 @@ Instalação e Execução
 Como Usar o Servidor
 
 O servidor expõe uma API compatível com o formato da OpenAI (Chat Completions). Você pode acessar de qualquer dispositivo na rede local.
+
+## Webapp e HTTPS
+
+O webapp agora é servido pelo nginx em HTTPS com certificado autoassinado local. Ele também faz proxy das rotas do router e do Ollama para o mesmo domínio, permitindo que a lista de modelos seja carregada diretamente na interface.
+
+- Acesse: https://localhost
+- O webapp usa o proxy `/api/ollama/` para consultar os modelos disponíveis no Ollama.
+- A UI também mostra o modelo ativo e permite alternar entre HTTPS/HTTP para testes locais.
 
 Exemplo com curl
 
