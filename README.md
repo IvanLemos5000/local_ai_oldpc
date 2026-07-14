@@ -168,11 +168,12 @@ Qualquer ferramenta que suporte a API da OpenAI pode apontar para http://<IP_DO_
 
 Modelos Incluídos e Justificativa
 
-Modelo Tamanho Finalidade
-qwen2.5:1.5b ~1.5 GB Uso geral, equilíbrio entre velocidade e qualidade
-deepseek-r1:1.5b ~1.5 GB Raciocínio lógico, matemática e resolução de problemas
-phi3:mini-4k-instruct ~2.6 GB Alternativa compacta para tarefas de instrução
-qwen2.5-coder:1.5b ~1.5 GB Especialista em revisão e geração de código (versão leve)
+| Modelo | Tamanho | Finalidade | 
+|------------|---------------|---------------|
+| qwen2.5:1.5b | ~1.5 GB | Uso geral, equilíbrio entre velocidade e qualidade |
+| deepseek-r1:1.5b | ~1.5 GB | Raciocínio lógico, matemática e resolução de problemas |
+| phi3:mini-4k-instruct | ~2.6 GB | Alternativa compacta para tarefas de instrução |
+| qwen2.5-coder:1.5b | ~1.5 GB | Especialista em revisão e geração de código (versão leve) |
 
 A escolha desses modelos permite cobrir um amplo espectro de tarefas mantendo o consumo de RAM dentro do limite de 6 GB do container (um modelo por vez). A versão 1.5B do Coder foi preferida à 7B para garantir fluidez mesmo em hardware modesto.
 
