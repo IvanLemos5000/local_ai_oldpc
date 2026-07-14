@@ -69,6 +69,23 @@ services:
     volumes:
       - smarter_data:/app/data
 
+  # ----------------------
+  # Webapp – interface web estática
+  # ----------------------
+  webapp:
+    build:
+      context: ./webapp
+      dockerfile: Dockerfile
+    container_name: webapp
+    restart: unless-stopped
+    depends_on:
+      smarter-router:
+        condition: service_started
+    ports:
+      - "80:80"
+    networks:
+      - ai-net
+
 volumes:
   ollama_data:
   smarter_data:

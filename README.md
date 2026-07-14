@@ -120,8 +120,13 @@ Instalação e Execução
    ├── ollama/
    │   ├── Dockerfile
    │   └── entrypoint.sh
-   └── smarter-router/
-       └── Dockerfile         (opcional, se build local)
+   ├── smarter-router/
+   │   └── Dockerfile         (opcional, se build local)
+   └── webapp/
+       ├── Dockerfile
+       ├── index.html
+       ├── manifest.json
+       └── service-worker.js
    ```
 3. Inicie os containers:
   ```
@@ -133,7 +138,12 @@ Instalação e Execução
    docker-compose logs -f
    ```
    Aguarde até ver mensagens como ✅ Todos os modelos disponíveis! e o SmarterRouter iniciar.
-5. Teste a saúde do serviço:
+5. Verifique o frontend webapp:
+  ```
+   http://localhost
+   ```
+   O webapp estará disponível na porta 80 e pode ser usado para testar a API localmente.
+6. Teste a saúde do serviço:
   ```
    curl http://localhost:8080/health
    ```
@@ -162,6 +172,12 @@ curl -X POST http://<IP_DO_SERVIDOR>:8080/v1/chat/completions \
 Integração com aplicações
 
 Qualquer ferramenta que suporte a API da OpenAI pode apontar para http://<IP_DO_SERVIDOR>:8080 como base URL.
+
+O webapp está disponível em:
+
+```text
+http://<IP_DO_SERVIDOR>
+```
 
 ---
 
