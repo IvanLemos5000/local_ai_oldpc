@@ -1,0 +1,11 @@
+{
+  "name": "Assistente IA Local",
+  "short_name": "IA Local",
+  "description": "Acesse sua IA local pelo celular",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f5f5f5",
+  "theme_color": "#1a1a2e",
+  "icons": []
+}
