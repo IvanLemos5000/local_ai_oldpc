@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#1a1a2e">
+    <title>Configurações - Assistente IA Local</title>
+    <link rel="manifest" href="manifest.json">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        }
+        body {
+            background: linear-gradient(135deg, #f5f7fb 0%, #e8eefb 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 12px;
+        }
+        .app-container {
+            width: 100%;
+            max-width: 520px;
+            min-height: 100vh;
+            background: white;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 20px 45px rgba(26, 26, 46, 0.16);
+            border-radius: 24px;
+            overflow: hidden;
+        }
+        .header {
+            background: linear-gradient(135deg, #1a1a2e 0%, #2b2b49 100%);
+            color: white;
+            padding: 16px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+        }
+        .header h1 {
+            font-size: 18px;
+            font-weight: 700;
+        }
+        .header-actions button {
+            background: #eef2ff;
+            color: #1a1a2e;
+            border: 1px solid #dbe2fb;
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+        .content {
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            flex: 1;
+        }
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .field label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #1f2937;
+        }
+        .field input,
+        .field select {
+            padding: 12px 14px;
+            border: 1px solid #d1d5db;
+            border-radius: 14px;
+            font-size: 14px;
+            background: #fff;
+            outline: none;
+        }
+        .field small {
+            color: #6b7280;
+            font-size: 12px;
+        }
+        .footer {
+            padding: 16px 24px 24px;
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            background: #f9fafb;
+            border-top: 1px solid #e5e7eb;
+        }
+        .button {
+            border: none;
+            border-radius: 999px;
+            padding: 12px 18px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: transform 0.15s ease;
+        }
+        .button.primary {
+            background: #1a1a2e;
+            color: white;
+        }
+        .button.secondary {
+            background: white;
+            color: #1a1a2e;
+            border: 1px solid #d1d5db;
+        }
+        .button:hover {
+            transform: translateY(-1px);
+        }
+        .status-note {
+            padding: 14px 16px;
+            border-radius: 16px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            color: #374151;
+            font-size: 14px;
+            min-height: 48px;
+            display: flex;
+            align-items: center;
+        }
+        @media (max-width: 520px) {
+            body { padding: 0; }
+            .app-container { max-height: 100vh; border-radius: 0; }
+            .content { padding: 18px; }
+            .footer { padding: 14px 18px 18px; }
+        }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <div class="header">
+        <h1>Configurações</h1>
+        <div class="header-actions">
+            <button id="backBtn">Voltar</button>
+        </div>
+    </div>
+    <div class="content">
+        <div class="field">
+            <label for="serverUrl">Servidor</label>
+            <input id="serverUrl" type="text" placeholder="https://localhost" />
+            <small>Endereço do roteador ou servidor local.</small>
+        </div>
+        <div class="field">
+            <label for="protocolSelect">Protocolo</label>
+            <select id="protocolSelect">
+                <option value="https">HTTPS</option>
+                <option value="http">HTTP</option>
+            </select>
+        </div>
+        <div class="field">
+            <label for="modelSelect">Modelo</label>
+            <select id="modelSelect">
+                <option value="auto">Auto (recomendado)</option>
+            </select>
+            <small>Escolha o modelo usado pelo chat.</small>
+        </div>
+        <div class="status-note" id="statusNote">Ajuste o servidor e salve para usar o chat.</div>
+    </div>
+    <div class="footer">
+        <button class="button primary" id="saveBtn">Salvar</button>
+        <button class="button secondary" id="testBtn">Testar conexão</button>
+    </div>
+</div>
+<script>
+    (function() {
+        const serverUrlInput = document.getElementById('serverUrl');
+        const protocolSelect = document.getElementById('protocolSelect');
+        const modelSelect = document.getElementById('modelSelect');
+        const saveBtn = document.getElementById('saveBtn');
+        const testBtn = document.getElementById('testBtn');
+        const backBtn = document.getElementById('backBtn');
+        const statusNote = document.getElementById('statusNote');
+
+        let settings = { serverUrl: '', model: 'auto' };
+        const defaultServerUrl = window.location.origin || 'https://localhost';
+
+        function saveSettings() {
+            try {
+                localStorage.setItem('aiAppSettings', JSON.stringify(settings));
+                statusNote.textContent = 'Configurações salvas com sucesso!';
+            } catch (e) {
+                statusNote.textContent = 'Erro ao salvar as configurações.';
+            }
+        }
+
+        function loadSettings() {
+            try {
+                const raw = localStorage.getItem('aiAppSettings');
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    settings.serverUrl = parsed.serverUrl || '';
+                    settings.model = parsed.model || 'auto';
+                }
+            } catch (e) {
+                settings = { serverUrl: '', model: 'auto' };
+            }
+
+            if (!settings.serverUrl || settings.serverUrl === 'http://localhost:11436') {
+                settings.serverUrl = defaultServerUrl;
+            }
+
+            serverUrlInput.value = settings.serverUrl;
+            protocolSelect.value = settings.serverUrl.startsWith('https://') ? 'https' : 'http';
+            modelSelect.value = settings.model;
+        }
+
+        function formatServerUrl() {
+            const raw = (serverUrlInput.value || defaultServerUrl).trim();
+            try {
+                const url = new URL(raw);
+                if (!url.protocol || (url.protocol !== 'http:' && url.protocol !== 'https:')) {
+                    url.protocol = protocolSelect.value + ':';
+                }
+                return url.origin;
+            } catch (e) {
+                return `${protocolSelect.value}://${raw}`;
+            }
+        }
+
+        function getOllamaUrl(serverUrl) {
+            try {
+                const url = new URL(serverUrl);
+                if (url.hostname === 'localhost' || url.hostname === '127.0.0.1') {
+                    return '/api/ollama/api/tags';
+                }
+                return `${url.protocol}//${url.hostname}:11434/api/tags`;
+            } catch (e) {
+                return '/api/ollama/api/tags';
+            }
+        }
+
+        async function refreshModelList() {
+            modelSelect.innerHTML = '';
+            const autoOption = document.createElement('option');
+            autoOption.value = 'auto';
+            autoOption.textContent = 'Auto (recomendado)';
+            modelSelect.appendChild(autoOption);
+
+            const models = new Set();
+            try {
+                const response = await fetch('/entrypoint-models.txt', { cache: 'no-store' });
+                if (response.ok) {
+                    const text = await response.text();
+                    text.split(/\r?\n/).map(line => line.trim()).filter(Boolean).forEach(name => models.add(name));
+                }
+            } catch (e) {}
+
+            try {
+                const response = await fetch(getOllamaUrl(formatServerUrl()), { cache: 'no-store' });
+                if (response.ok) {
+                    const data = await response.json();
+                    (data.models || []).map(item => item.name || item.model).filter(Boolean).forEach(name => models.add(name));
+                }
+            } catch (e) {}
+
+            Array.from(models).sort((a, b) => a.localeCompare(b)).forEach(name => {
+                const option = document.createElement('option');
+                option.value = name;
+                option.textContent = name;
+                modelSelect.appendChild(option);
+            });
+
+            if (settings.model && Array.from(modelSelect.options).some(opt => opt.value === settings.model)) {
+                modelSelect.value = settings.model;
+            }
+        }
+
+        async function testConnection() {
+            const serverUrl = formatServerUrl();
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 3000);
+
+            try {
+                const resp = await fetch(`${serverUrl}/health`, { method: 'GET', signal: controller.signal });
+                if (resp.ok) {
+                    statusNote.textContent = 'Conexão OK. O servidor está disponível.';
+                } else {
+                    statusNote.textContent = 'O servidor respondeu, mas retornou erro.';
+                }
+            } catch (e) {
+                statusNote.textContent = 'Falha ao conectar. Verifique o endereço e protocolo.';
+            } finally {
+                clearTimeout(timeoutId);
+            }
+        }
+
+        saveBtn.addEventListener('click', () => {
+            settings.serverUrl = formatServerUrl();
+            settings.model = modelSelect.value || 'auto';
+            saveSettings();
+        });
+
+        testBtn.addEventListener('click', testConnection);
+        backBtn.addEventListener('click', () => window.location.href = 'index.html');
+
+        protocolSelect.addEventListener('change', () => {
+            serverUrlInput.value = formatServerUrl();
+        });
+
+        serverUrlInput.addEventListener('change', () => {
+            serverUrlInput.value = formatServerUrl();
+        });
+
+        loadSettings();
+        refreshModelList();
+    })();
+</script>
+</body>
+</html>

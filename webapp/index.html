@@ -79,68 +79,23 @@
         .header .status.busy {
             background: #b8860b;
         }
-        /* Configurações */
-        .settings-bar {
-            background: #f8f9fe;
-            padding: 10px 16px;
+        .header-actions {
             display: flex;
-            flex-wrap: wrap;
             align-items: center;
             gap: 8px;
-            border-bottom: 1px solid #e5e7eb;
-            flex-shrink: 0;
         }
-        .settings-bar label {
-            font-size: 12px;
-            font-weight: 500;
-            color: #333;
-        }
-        .settings-bar input, .settings-bar select {
-            padding: 4px 8px;
-            border: 1px solid #ccc;
-            border-radius: 4px;
-            font-size: 12px;
-            flex: 1;
-            min-width: 100px;
-        }
-        .settings-bar button {
-            background: #1a1a2e;
-            color: white;
-            border: none;
+        .header-actions button {
+            background: #eef2ff;
+            color: #1a1a2e;
+            border: 1px solid #dbe2fb;
             padding: 6px 12px;
             border-radius: 999px;
             font-size: 12px;
             cursor: pointer;
             transition: transform 0.15s ease, opacity 0.15s ease;
         }
-        .settings-bar button:hover {
+        .header-actions button:hover {
             transform: translateY(-1px);
-        }
-        .settings-bar button.secondary {
-            background: #eef2ff;
-            color: #374151;
-            border: 1px solid #dbe2fb;
-        }
-        .model-pill {
-            margin-left: auto;
-            font-size: 11px;
-            color: #4b5563;
-            background: #eef2ff;
-            padding: 4px 8px;
-            border-radius: 999px;
-            font-weight: 600;
-            border: 1px solid #dbe2fb;
-        }
-        .model-highlight {
-            width: 100%;
-            margin-top: 8px;
-            padding: 8px 10px;
-            border-radius: 10px;
-            background: linear-gradient(135deg, #eef7ff 0%, #f8fbff 100%);
-            color: #183b5b;
-            font-size: 12px;
-            font-weight: 600;
-            border: 1px solid #dbeafe;
         }
         /* Chat messages */
         .chat-area {
@@ -277,29 +232,11 @@
         </div>
         <div class="header-actions">
             <span class="status" id="statusBadge">🔴 Offline</span>
+            <button id="openSettingsBtn">Configurações</button>
         </div>
     </div>
 
-    <!-- Settings -->
-    <div class="settings-bar">
-        <label>Servidor:</label>
-        <input type="text" id="serverUrl" value="https://localhost" placeholder="https://localhost">
-        <label>Protocolo:</label>
-        <select id="protocolSelect">
-            <option value="https">HTTPS</option>
-            <option value="http">HTTP</option>
-        </select>
-        <button id="applyProtocolBtn">Aplicar</button>
-        <label>Modelo:</label>
-        <select id="modelSelect">
-            <option value="auto">Auto (recomendado)</option>
-        </select>
-        <button id="checkStatusBtn">Verificar</button>
-        <button id="clearChatBtn" class="secondary">Limpar</button>
-        <div class="model-pill" id="modelBadge">Modelo: Auto</div>
-        <div class="model-highlight" id="modelHighlight">Modelo ativo: Auto</div>
-    </div>
-<!-- Chat -->
+    <!-- Chat -->
     <div class="chat-area" id="chatArea">
         <div class="message assistant welcome">
             Olá! Conecte-se ao roteador e comece a conversar.
@@ -320,49 +257,41 @@
         const chatArea = document.getElementById('chatArea');
         const messageInput = document.getElementById('messageInput');
         const sendBtn = document.getElementById('sendBtn');
-        const serverUrlInput = document.getElementById('serverUrl');
-        const protocolSelect = document.getElementById('protocolSelect');
-        const modelSelect = document.getElementById('modelSelect');
         const statusBadge = document.getElementById('statusBadge');
         const statusBanner = document.getElementById('statusBanner');
-        const checkStatusBtn = document.getElementById('checkStatusBtn');
-        const clearChatBtn = document.getElementById('clearChatBtn');
-        const modelBadge = document.getElementById('modelBadge');
-        const modelHighlight = document.getElementById('modelHighlight');
-        const applyProtocolBtn = document.getElementById('applyProtocolBtn');
+        const openSettingsBtn = document.getElementById('openSettingsBtn');
 
         let isWaiting = false;
-        let currentStream = null;
+        let savedSettings = { serverUrl: '', model: 'auto' };
         const defaultServerUrl = window.location.origin || 'https://localhost';
 
+        function loadSettings() {
+            try {
+                const saved = localStorage.getItem('aiAppSettings');
+                if (saved) {
+                    const settings = JSON.parse(saved);
+                    savedSettings.serverUrl = settings.serverUrl || '';
+                    savedSettings.model = settings.model || 'auto';
+                }
+            } catch (e) {
+                savedSettings = { serverUrl: '', model: 'auto' };
+            }
+
+            if (!savedSettings.serverUrl || savedSettings.serverUrl === 'http://localhost:11436') {
+                savedSettings.serverUrl = defaultServerUrl;
+            }
+
+            setConnectionState('offline', 'Abra Configurações para ajustar servidor e modelo.');
+            sendBtn.disabled = true;
+        }
+
         function getServerUrl() {
-            const value = (serverUrlInput.value || defaultServerUrl).trim();
+            const value = (savedSettings.serverUrl || defaultServerUrl).trim();
             return value.endsWith('/') ? value.slice(0, -1) : value;
         }
 
-        function getOllamaUrl(serverUrl) {
-            try {
-                const url = new URL(serverUrl);
-                if (url.hostname === 'localhost' || url.hostname === '127.0.0.1') {
-                    return '/api/ollama/api/tags';
-                }
-                return `${url.protocol}//${url.hostname}:11434/api/tags`;
-            } catch (e) {
-                return '/api/ollama/api/tags';
-            }
-        }
-
-        function buildModelOption(value, label) {
-            const option = document.createElement('option');
-            option.value = value;
-            option.textContent = label || value;
-            return option;
-        }
-
-        function updateModelBadge(modelName) {
-            const label = modelName && modelName !== 'auto' ? modelName : 'Auto';
-            modelBadge.textContent = `Modelo: ${label}`;
-            modelHighlight.textContent = `Modelo ativo: ${label}`;
+        function getModelName() {
+            return savedSettings.model || 'auto';
         }
 
         function setConnectionState(state, message) {
@@ -380,133 +309,68 @@
             }
         }
 
-        async function refreshModelList() {
+        async function checkStatus() {
+            loadSettings();
             const serverUrl = getServerUrl();
-            const selectedModel = modelSelect.value || 'auto';
-            const ollamaModels = new Set();
-
-            modelSelect.innerHTML = '';
-            modelSelect.appendChild(buildModelOption('auto', 'Auto (recomendado)'));
-
-            try {
-                const response = await fetch('/entrypoint-models.txt', { cache: 'no-store' });
-                if (response.ok) {
-                    const text = await response.text();
-                    const names = text.split(/\r?\n/).map(item => String(item).trim()).filter(Boolean);
-                    names.forEach(name => {
-                        const normalized = String(name).trim();
-                        if (normalized) {
-                            ollamaModels.add(normalized);
-                        }
-                    });
-                }
-            } catch (e) {}
-
-            try {
-                const response = await fetch(getOllamaUrl(serverUrl), { cache: 'no-store' });
-                if (response.ok) {
-                    const data = await response.json();
-                    const names = (data.models || []).map(item => item.name || item.model).filter(Boolean);
-                    names.forEach(name => {
-                        const normalized = String(name).trim();
-                        if (normalized) {
-                            ollamaModels.add(normalized);
-                        }
-                    });
-                }
-            } catch (e) {}
-
-            const finalModels = Array.from(ollamaModels).filter(Boolean).sort((a, b) => a.localeCompare(b));
-            finalModels.forEach(name => modelSelect.appendChild(buildModelOption(name, name)));
-
-            if (selectedModel && finalModels.includes(selectedModel)) {
-                modelSelect.value = selectedModel;
-            } else {
-                modelSelect.value = 'auto';
+            if (!serverUrl) {
+                setConnectionState('offline', 'Configure um servidor nas configurações.');
+                sendBtn.disabled = true;
+                return;
             }
 
-            updateModelBadge(modelSelect.value);
-        }
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 3000);
 
-        function applySelectedProtocol() {
-            const selectedProtocol = protocolSelect.value || 'https';
-            const currentHost = window.location.hostname || 'localhost';
-            const currentValue = serverUrlInput.value.trim();
-            const base = currentValue && currentValue.startsWith('http') ? currentValue : `${window.location.protocol}//${currentHost}`;
             try {
-                const url = new URL(base);
-                url.protocol = selectedProtocol === 'https' ? 'https:' : 'http:';
-                if (!url.hostname) {
-                    url.hostname = currentHost;
+                const resp = await fetch(`${serverUrl}/health`, { method: 'GET', signal: controller.signal });
+                if (resp.ok) {
+                    setConnectionState('online', 'Conectado ao roteador. Pronto para responder.');
+                    sendBtn.disabled = false;
+                } else {
+                    setConnectionState('offline', 'O roteador não respondeu corretamente.');
+                    sendBtn.disabled = true;
                 }
-                if (selectedProtocol === 'https' && !url.port) {
-                    url.port = '443';
-                }
-                if (selectedProtocol === 'http' && !url.port) {
-                    url.port = '80';
-                }
-                serverUrlInput.value = url.origin;
             } catch (e) {
-                serverUrlInput.value = `${selectedProtocol}://${currentHost}`;
+                setConnectionState('offline', 'Não foi possível conectar ao roteador.');
+                sendBtn.disabled = true;
+            } finally {
+                clearTimeout(timeoutId);
             }
-            saveSettings();
         }
 
-        // Carregar configurações salvas
-        function loadSettings() {
-            try {
-                const saved = localStorage.getItem('aiAppSettings');
-                if (saved) {
-                    const settings = JSON.parse(saved);
-                    if (settings.serverUrl) serverUrlInput.value = settings.serverUrl;
-                    if (settings.model) modelSelect.value = settings.model;
-                }
-            } catch(e) {}
-            if (!serverUrlInput.value.trim() || serverUrlInput.value === 'http://localhost:11436') {
-                serverUrlInput.value = defaultServerUrl;
+        function addMessage(text, type = 'assistant') {
+            const div = document.createElement('div');
+            div.className = `message ${type}`;
+            div.textContent = text;
+            if (type === 'assistant') {
+                const tag = document.createElement('span');
+                tag.className = 'model-tag';
+                tag.textContent = 'Assistente';
+                div.appendChild(tag);
             }
-            const currentProtocol = serverUrlInput.value.startsWith('https://') ? 'https' : 'http';
-            protocolSelect.value = currentProtocol;
-            setConnectionState('offline', 'Conecte-se ao roteador para começar.');
-            updateModelBadge(modelSelect.value || 'auto');
+            chatArea.appendChild(div);
+            chatArea.scrollTop = chatArea.scrollHeight;
         }
-        function saveSettings() {
-            try {
-                localStorage.setItem('aiAppSettings', JSON.stringify({
-                    serverUrl: serverUrlInput.value,
-                    model: modelSelect.value
-                }));
-            } catch(e) {}
-        }
-        loadSettings();
 
-        // Auto-ajuste do textarea
-        messageInput.addEventListener('input', function() {
-            this.style.height = 'auto';
-            this.style.height = Math.min(this.scrollHeight, 100) + 'px';
-        });
-
-        // Enviar mensagem
         async function sendMessage() {
             if (isWaiting) return;
             const text = messageInput.value.trim();
             if (!text) return;
 
-            const serverUrl = serverUrlInput.value.trim();
+            loadSettings();
+            const serverUrl = getServerUrl();
+            const model = getModelName();
             if (!serverUrl) {
-                addMessage('Por favor, configure o endereço do servidor.', 'error');
+                addMessage('Por favor, configure o endereço do servidor nas configurações.', 'error');
                 return;
             }
 
-            // Limpa input e desabilita botão
             messageInput.value = '';
             messageInput.style.height = 'auto';
             sendBtn.disabled = true;
 
-            // Adiciona mensagem do usuário
             addMessage(text, 'user');
 
-            // Indicador de digitação
             const typingDiv = document.createElement('div');
             typingDiv.className = 'typing-indicator';
             typingDiv.innerHTML = '<span></span><span></span><span></span>';
@@ -517,10 +381,9 @@
             setConnectionState('busy', 'Enviando mensagem para a IA...');
 
             try {
-                const model = modelSelect.value;
                 const url = `${serverUrl}/v1/chat/completions`;
                 const payload = {
-                    model: model === 'auto' ? 'auto' : model,
+                    model: model,
                     messages: [
                         { role: 'system', content: 'Você é um assistente útil.' },
                         { role: 'user', content: text }
@@ -541,9 +404,8 @@
                     throw new Error(`Erro ${response.status}: ${errText}`);
                 }
 
-                // Remove indicador de digitação
                 typingDiv.remove();
-                // Cria elemento para a resposta do assistente
+
                 const assistantDiv = document.createElement('div');
                 assistantDiv.className = 'message assistant';
                 assistantDiv.innerHTML = '';
@@ -552,24 +414,14 @@
 
                 const modelTag = document.createElement('span');
                 modelTag.className = 'model-tag';
-                modelTag.textContent = `modelo: ${model === 'auto' ? 'auto' : model}`;
+                modelTag.textContent = `modelo: ${model}`;
                 assistantDiv.appendChild(modelTag);
 
-                const updateResponseModel = (modelName) => {
-                    if (!modelName) return;
-                    const resolvedName = String(modelName).trim();
-                    if (!resolvedName) return;
-                    modelTag.textContent = `modelo: ${resolvedName}`;
-                    updateModelBadge(resolvedName);
-                };
-
-                // Processa streaming
                 const reader = response.body?.getReader();
                 const decoder = new TextDecoder();
                 let fullContent = '';
                 let pendingContent = '';
                 let buffer = '';
-                let detectedModel = model === 'auto' ? 'auto' : model;
                 let renderTimer = null;
 
                 const flushPendingContent = () => {
@@ -593,58 +445,19 @@
                     throw new Error('O servidor não retornou um stream de resposta.');
                 }
 
-                try {
-                    while (true) {
-                        const { done, value } = await reader.read();
-                        if (done) break;
+                while (true) {
+                    const { done, value } = await reader.read();
+                    if (done) break;
 
-                        const chunk = decoder.decode(value, { stream: true });
-                        buffer += chunk;
+                    const chunk = decoder.decode(value, { stream: true });
+                    buffer += chunk;
+                    const events = buffer.split(/\n\n/);
+                    buffer = events.pop() || '';
 
-                        const events = buffer.split(/\n\n/);
-                        buffer = events.pop() || '';
-
-                        for (const eventText of events) {
-                            const lines = eventText.split(/\n/);
-                            let dataText = '';
-
-                            for (const line of lines) {
-                                const trimmed = line.trim();
-                                if (!trimmed) continue;
-                                if (trimmed.startsWith('data:')) {
-                                    dataText = trimmed.substring(5).trim();
-                                }
-                            }
-
-                            if (!dataText || dataText === '[DONE]') continue;
-
-                            try {
-                                const parsed = JSON.parse(dataText);
-                                const content = parsed.choices?.[0]?.delta?.content;
-                                if (parsed.model) {
-                                    detectedModel = parsed.model;
-                                    updateResponseModel(detectedModel);
-                                }
-                                if (content) {
-                                    pendingContent += content;
-                                    if (pendingContent.length >= 24 || /\s/.test(content) || content.includes('\n')) {
-                                        flushPendingContent();
-                                    } else {
-                                        scheduleFlush();
-                                    }
-                                }
-                            } catch (e) {
-                                // ignorar linhas malformadas
-                            }
-                        }
-                    }
-
-                    flushPendingContent();
-
-                    const tail = buffer.trim();
-                    if (tail) {
-                        const lines = tail.split(/\n/);
+                    for (const eventText of events) {
+                        const lines = eventText.split(/\n/);
                         let dataText = '';
+
                         for (const line of lines) {
                             const trimmed = line.trim();
                             if (!trimmed) continue;
@@ -652,31 +465,28 @@
                                 dataText = trimmed.substring(5).trim();
                             }
                         }
-                        if (dataText && dataText !== '[DONE]') {
-                            try {
-                                const parsed = JSON.parse(dataText);
-                                const content = parsed.choices?.[0]?.delta?.content;
-                                if (content) {
-                                    pendingContent += content;
+
+                        if (!dataText || dataText === '[DONE]') continue;
+
+                        try {
+                            const parsed = JSON.parse(dataText);
+                            const content = parsed.choices?.[0]?.delta?.content;
+                            if (content) {
+                                pendingContent += content;
+                                if (pendingContent.length >= 24 || /\s/.test(content) || content.includes('\n')) {
                                     flushPendingContent();
+                                } else {
+                                    scheduleFlush();
                                 }
-                            } catch (e) {
-                                // ignorar linhas malformadas
                             }
+                        } catch (e) {
+                            // ignorar linhas malformadas
                         }
-                    }
-                } catch (error) {
-                    if (fullContent) {
-                        assistantDiv.textContent = fullContent;
-                        assistantDiv.appendChild(modelTag);
-                        setConnectionState('online', 'Resposta recebida parcialmente.');
-                    } else {
-                        throw error;
                     }
                 }
 
+                flushPendingContent();
             } catch (error) {
-                // Remove indicador se ainda estiver lá
                 if (typingDiv.parentNode) typingDiv.remove();
                 addMessage(`Erro: ${error.message}`, 'error');
                 setConnectionState('offline', 'Não foi possível concluir a resposta.');
@@ -684,105 +494,36 @@
                 isWaiting = false;
                 sendBtn.disabled = false;
                 messageInput.focus();
-                saveSettings();
                 if (!document.querySelector('.message.error')) {
                     setConnectionState('online', 'Resposta recebida. Pronto para outra pergunta.');
                 }
             }
         }
 
-        function resetChat() {
-            chatArea.innerHTML = `
-                <div class="message assistant welcome">
-                    Nova conversa iniciada. Envie outra pergunta quando quiser.
-                    <span class="model-tag">Assistente</span>
-                </div>
-            `;
-            chatArea.scrollTop = 0;
-        }
+        messageInput.addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = Math.min(this.scrollHeight, 100) + 'px';
+        });
 
-        // Adicionar mensagem ao chat
-        function addMessage(text, type = 'assistant') {
-            const div = document.createElement('div');
-            div.className = `message ${type}`;
-            div.textContent = text;
-            if (type === 'assistant') {
-                const tag = document.createElement('span');
-                tag.className = 'model-tag';
-                tag.textContent = 'Assistente';
-                div.appendChild(tag);
-            }
-            chatArea.appendChild(div);
-            chatArea.scrollTop = chatArea.scrollHeight;
-        }
-
-        // Verificar status do servidor
-        async function checkStatus() {
-            const serverUrl = serverUrlInput.value.trim();
-            if (!serverUrl) {
-                statusBadge.textContent = '⚠️ Configurar';
-                statusBadge.className = 'status offline';
-                sendBtn.disabled = true;
-                return;
-            }
-
-            const controller = new AbortController();
-            const timeoutId = setTimeout(() => controller.abort(), 3000);
-
-            try {
-                const resp = await fetch(`${serverUrl}/health`, { method: 'GET', signal: controller.signal });
-                if (resp.ok) {
-                    setConnectionState('online', 'Conectado ao roteador. Pronto para responder.');
-                    sendBtn.disabled = false;
-                    await refreshModelList();
-                } else {
-                    setConnectionState('offline', 'O roteador não respondeu corretamente.');
-                    sendBtn.disabled = true;
-                }
-            } catch (e) {
-                setConnectionState('offline', 'Não foi possível conectar ao roteador.');
-                sendBtn.disabled = true;
-            } finally {
-                clearTimeout(timeoutId);
-            }
-        }
-
-        // Event listeners
-        sendBtn.addEventListener('click', sendMessage);
-        clearChatBtn.addEventListener('click', resetChat);
-        applyProtocolBtn.addEventListener('click', applySelectedProtocol);
         messageInput.addEventListener('keydown', (e) => {
             if (e.key === 'Enter' && !e.shiftKey) {
                 e.preventDefault();
                 sendMessage();
             }
         });
-        checkStatusBtn.addEventListener('click', checkStatus);
 
-        // Verifica status ao carregar e a cada 30 segundos
-        refreshModelList();
+        sendBtn.addEventListener('click', sendMessage);
+        openSettingsBtn.addEventListener('click', () => window.location.href = 'settings.html');
+
+        loadSettings();
         checkStatus();
         setInterval(checkStatus, 30000);
 
-        // Salvar configurações ao mudar
-        serverUrlInput.addEventListener('change', saveSettings);
-        modelSelect.addEventListener('change', () => {
-            saveSettings();
-            updateModelBadge(modelSelect.value);
-        });
-
-        // PWA: registrar service worker
         if ('serviceWorker' in navigator) {
             navigator.serviceWorker.register('service-worker.js')
                 .then(() => console.log('Service Worker registrado'))
                 .catch(err => console.warn('SW não registrado:', err));
         }
-
-        // Atualiza altura do textarea ao receber foco
-        messageInput.addEventListener('focus', () => {
-            messageInput.style.height = 'auto';
-            messageInput.style.height = Math.min(messageInput.scrollHeight, 100) + 'px';
-        });
 
         console.log('WebApp IA Local carregado.');
     })();
