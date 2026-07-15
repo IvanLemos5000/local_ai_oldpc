@@ -34,6 +34,7 @@ self.addEventListener('fetch', event => {
     url.pathname.startsWith('/v1/') ||
     url.pathname === '/health'
   );
+  const isStaticFile = /\.(html|css|js|json|png|jpg|svg|ico)$/i.test(url.pathname);
 
   if (isDynamicApiRequest) {
     event.respondWith(
@@ -51,7 +52,13 @@ self.addEventListener('fetch', event => {
           caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
           return response;
         })
-        .catch(() => caches.match('/index.html'))
+        .catch(() => {
+          // Only fallback to index.html if it's a route navigation, not a static file
+          if (isStaticFile) {
+            throw new Error('Static file not found');
+          }
+          return caches.match('/index.html');
+        })
     );
     return;
   }
@@ -59,6 +66,12 @@ self.addEventListener('fetch', event => {
   event.respondWith(
     caches.match(request)
       .then(response => response || fetch(request))
-      .catch(() => caches.match('/index.html'))
+      .catch(() => {
+        // Only fallback to index.html for navigation requests
+        if (!isStaticFile && isHtmlRequest) {
+          return caches.match('/index.html');
+        }
+        throw new Error('Resource not found');
+      })
   );
 });
