@@ -281,16 +281,17 @@ Este projeto é de código aberto sob a licença MIT. Sinta‑se à vontade para
 ---
 
 Referências
-```
-· Ollama – Servidor local de LLMs (https://ollama.ai)
-· SmarterRouter – Roteador inteligente de modelos
-· Qwen3.5 – Modelos de linguagem da Alibaba (https://qwenlm.github.io/)
-· Qwen2.5 Coder – Especialista em código da Alibaba (https://github.com/QwenLM/Qwen2.5)
-· DeepSeek R1 – Modelo de raciocínio lógico (https://www.deepseek.com/)
-· Phi-3 Mini – Modelo compacto da Microsoft (https://huggingface.co/microsoft/Phi-3-mini)
-· Docker & Docker Compose – Orquestração de containers (https://docker.com)
-· Nginx – Servidor web e proxy reverso (https://nginx.org)
-```
+
+| Referência | Descrição |
+|------------|-----------|
+| [Ollama](https://ollama.ai) | Servidor local de LLMs |
+| SmarterRouter | Roteador inteligente de modelos |
+| [Qwen3.5](https://qwenlm.github.io/) | Modelos de linguagem da Alibaba |
+| [Qwen2.5 Coder](https://github.com/QwenLM/Qwen2.5) | Especialista em código da Alibaba |
+| [DeepSeek R1](https://www.deepseek.com/) | Modelo de raciocínio lógico |
+| [Phi-3 Mini](https://huggingface.co/microsoft/Phi-3-mini) | Modelo compacto da Microsoft |
+| [Docker & Docker Compose](https://docker.com) | Orquestração de containers |
+| [Nginx](https://nginx.org) | Servidor web e proxy reverso |
 ---
 
 Última atualização: Julho 2026
