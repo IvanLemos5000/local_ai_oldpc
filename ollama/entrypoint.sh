@@ -14,7 +14,7 @@ ollama pull qwen2.5-coder:1.5b
 echo "📦 Baixando modelo Phi 3"
 ollama pull phi3:mini
 echo "📦 Baixando modelo DeepSeekR1"
-ollama pull deepseekr1:1.5b
+ollama pull deepseek-r1:1.5b
 echo "📦 Baixando modelo Hy-MT2"
 ollama pull maternion/hy-mt2:1.8b
 
