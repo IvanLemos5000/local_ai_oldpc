@@ -196,12 +196,12 @@ Modelos Incluídos e Justificativa
 
 | Modelo | Tamanho | Finalidade | 
 |------------|---------------|---------------|
-| qwen2.5:1.5b | ~1.5 GB | Uso geral, equilíbrio entre velocidade e qualidade |
-| deepseek-r1:1.5b | ~1.5 GB | Raciocínio lógico, matemática e resolução de problemas |
-| phi3:mini-4k-instruct | ~2.6 GB | Alternativa compacta para tarefas de instrução |
-| qwen2.5-coder:1.5b | ~1.5 GB | Especialista em revisão e geração de código (versão leve) |
+| qwen3.5:2b | ~2 GB | Uso geral, equilíbrio entre velocidade e qualidade |
+| qwen2.5-coder:1.5b | ~1.5 GB | Especialista em revisão e geração de código |
+| phi3:mini | ~2.4 GB | Alternativa compacta para tarefas de instrução |
+| deepseekr1:1.5b | ~1.5 GB | Raciocínio lógico, matemática e resolução de problemas |
 
-A escolha desses modelos permite cobrir um amplo espectro de tarefas mantendo o consumo de RAM dentro do limite de 6 GB do container (um modelo por vez). A versão 1.5B do Coder foi preferida à 7B para garantir fluidez mesmo em hardware modesto.
+A escolha desses modelos permite cobrir um amplo espectro de tarefas mantendo o consumo de RAM dentro do limite de 6 GB do container (um modelo por vez). Os modelos foram selecionados para garantir fluidez mesmo em hardware modesto.
 
 ---
 
@@ -220,7 +220,7 @@ Para manter os modelos atualizados mensalmente, adicione o seguinte cron job no 
 ```
 sudo crontab -e
 # Adicione a linha (executa todo dia 1 às 3h)
-0 3 1 * * /usr/bin/docker exec ollama ollama pull qwen2.5:1.5b && /usr/bin/docker exec ollama ollama pull deepseek-r1:1.5b && /usr/bin/docker exec ollama ollama pull phi3:mini-4k-instruct && /usr/bin/docker exec ollama ollama pull qwen2.5-coder:1.5b
+0 3 1 * * /usr/bin/docker exec ollama ollama pull qwen3.5:2b && /usr/bin/docker exec ollama ollama pull qwen2.5-coder:1.5b && /usr/bin/docker exec ollama ollama pull phi3:mini && /usr/bin/docker exec ollama ollama pull deepseekr1:1.5b
 ```
 
 Isso garante que novos patches e melhorias sejam incorporados sem intervenção manual.
@@ -282,11 +282,14 @@ Este projeto é de código aberto sob a licença MIT. Sinta‑se à vontade para
 
 Referências
 ```
-· Ollama – Servidor de LLMs.
-· SmarterRouter – Roteador inteligente.
-· Qwen2.5 – Modelos da Alibaba.
-· DeepSeek-R1 – Modelo de raciocínio.
-· Phi-3 Mini – Modelo compacto da Microsoft.
+· Ollama – Servidor local de LLMs (https://ollama.ai)
+· SmarterRouter – Roteador inteligente de modelos
+· Qwen3.5 – Modelos de linguagem da Alibaba (https://qwenlm.github.io/)
+· Qwen2.5 Coder – Especialista em código da Alibaba (https://github.com/QwenLM/Qwen2.5)
+· DeepSeek R1 – Modelo de raciocínio lógico (https://www.deepseek.com/)
+· Phi-3 Mini – Modelo compacto da Microsoft (https://huggingface.co/microsoft/Phi-3-mini)
+· Docker & Docker Compose – Orquestração de containers (https://docker.com)
+· Nginx – Servidor web e proxy reverso (https://nginx.org)
 ```
 ---
 
