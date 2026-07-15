@@ -180,6 +180,25 @@
         let settings = { serverUrl: '', model: 'auto' };
         const defaultServerUrl = window.location.origin || 'https://localhost';
 
+        function isLocalHost(url) {
+            try {
+                const parsed = new URL(url);
+                return ['localhost', '127.0.0.1', '::1'].includes(parsed.hostname);
+            } catch (e) {
+                return false;
+            }
+        }
+
+        function shouldUseDefaultServerUrl(serverUrl) {
+            if (!serverUrl) return true;
+            if (serverUrl === 'http://localhost:11436') return true;
+            if (serverUrl === 'https://localhost') return true;
+            if (serverUrl === 'http://localhost') return true;
+            const currentHost = window.location.hostname;
+            const currentIsLocal = ['localhost', '127.0.0.1', '::1'].includes(currentHost);
+            return isLocalHost(serverUrl) && !currentIsLocal;
+        }
+
         function saveSettings() {
             try {
                 localStorage.setItem('aiAppSettings', JSON.stringify(settings));
@@ -201,7 +220,7 @@
                 settings = { serverUrl: '', model: 'auto' };
             }
 
-            if (!settings.serverUrl || settings.serverUrl === 'http://localhost:11436') {
+            if (shouldUseDefaultServerUrl(settings.serverUrl)) {
                 settings.serverUrl = defaultServerUrl;
             }
 
