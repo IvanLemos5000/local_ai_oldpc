@@ -15,9 +15,10 @@ O aplicativo é uma PWA simples que se conecta a um servidor local de IA via API
 
 - Chat conversacional com assistente local
 - Seleção de modelo e configuração de servidor
-- Busca automática de modelos disponíveis no Ollama
+- Busca automática de modelos disponíveis no Ollama, baseada no entrypoint do Ollama e no endpoint de tags do Ollama
 - Verificação de status do servidor local
 - Indicador de digitação e mensagens de erro
+- Streaming mais resiliente para respostas longas
 - PWA com service worker para cache simples
 - HTTPS local com certificado self-signed
 
@@ -57,6 +58,7 @@ O corpo enviado para `/v1/chat/completions` é compatível com a API de Chat Com
     { "role": "user", "content": "..." }
   ],
   "stream": true,
+  "max_tokens": 1024,
   "temperature": 0.7
 }
 ```
@@ -103,7 +105,7 @@ e atualize `manifest.json` com os caminhos corretos.
 ## Ajustes possíveis
 
 - Alterar o URL padrão do servidor em `index.html`.
-- Ajustar a lista de modelos no `<select id="modelSelect">`.
+- Ajustar os timeouts de geração e proxy no compose/nginx, caso seja necessário para respostas mais longas.
 - Melhorar o cache do service worker para incluir outros recursos estáticos.
 - Adicionar validação visual para o campo de servidor.
 

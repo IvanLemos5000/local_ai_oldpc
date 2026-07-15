@@ -162,7 +162,9 @@ O webapp agora é servido pelo nginx em HTTPS com certificado autoassinado local
 
 - Acesse: https://localhost
 - O webapp usa o proxy `/api/ollama/` para consultar os modelos disponíveis no Ollama.
-- A UI também mostra o modelo ativo e permite alternar entre HTTPS/HTTP para testes locais.
+- A lista de modelos é derivada inicialmente do entrypoint do Ollama e, em seguida, complementada com a resposta de tags do Ollama quando disponível.
+- A UI mostra o modelo ativo durante a resposta e usa um fluxo de streaming mais estável para respostas longas.
+- Os timeouts de geração e proxy foram aumentados para permitir respostas mais longas sem interromper o fluxo.
 
 Exemplo com curl
 
@@ -235,6 +237,19 @@ Ajustar limites de recursos
 
 No docker-compose.yml, modifique os valores de cpus e memory no bloco deploy.resources.limits de cada serviço.
 
+Ajustar timeouts de geração
+
+Os timeouts do roteador e do proxy podem ser ajustados via variáveis de ambiente no compose, por exemplo:
+
+```yaml
+environment:
+  - ROUTER_GENERATION_TIMEOUT=1800
+  - ROUTER_REQUEST_TIMEOUT_SECONDS=1800
+  - ROUTER_ROUTER_MAX_TOKENS=1024
+```
+
+Isso é útil para respostas longas ou modelos mais lentos.
+
 Mudar a porta de acesso
 
 Altere o mapeamento de portas: "8080:11436" para "<porta_externa>:11436".
@@ -248,6 +263,7 @@ Se você tiver uma GPU NVIDIA compatível, descomente as linhas referentes a run
 Limitações e Considerações
 ```
 · Hardware modesto – Modelos de 1.5B respondem em ~5‑15 segundos. Ajuste o tamanho do contexto (--ctx) para melhorar.
+· Respostas longas – Com respostas extensas, o streaming pode demorar mais para começar, mas o fluxo foi otimizado para terminar com mais estabilidade.
 · Aquecimento – Em uso contínuo, o processador pode atingir altas temperaturas. Monitore com ferramentas como sensors.
 · Segurança – O servidor está exposto apenas na rede local. Para acesso externo, use VPN ou SSH tunnel.
 · Perfilamento inicial – Pode consumir recursos por até 1 hora na primeira execução. Não interrompa.
