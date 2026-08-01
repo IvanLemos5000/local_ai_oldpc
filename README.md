@@ -13,6 +13,7 @@
 - [Requisitos Mínimos de Hardware](#requisitos-mínimos-de-hardware)
 - [Pré‑requisitos de Software](#pré‑requisitos-de-software)
 - [Instalação e Execução](#instalação-e-execução)
+- [Open Notebook e Ollama](#open-notebook-e-ollama)
 - [Como Usar o Servidor](#como-usar-o-servidor)
 - [Webapp e HTTPS](#webapp-e-https)
 - [Modelos Incluídos e Justificativa](#modelos-incluídos-e-justificativa)
@@ -33,6 +34,7 @@ A solução emprega:
 
 - Ollama – servidor local para execução de LLMs.
 - SmarterRouter – roteador inteligente que analisa a pergunta e escolhe o modelo mais adequado (economizando recursos e melhorando a qualidade da resposta).
+- Open Notebook – interface para notebooks, busca e análise local com integração ao Ollama.
 - Docker Compose – orquestração simples e reproduzível.
 - Cron – atualização mensal automática dos modelos.
 
@@ -62,13 +64,22 @@ Tudo configurado para rodar em segundo plano, consumindo poucos recursos e permi
 │  - Servidor de modelos                             │
 │  - Modelos pré‑carregados no entrypoint            │
 │  - Porta: 11434 (interna)                          │
-└─────────────────────────────────────────────────────┘
+└────────────────────┬────────────────────────────────┘
+│ OLLAMA_API_BASE=http://ollama:11434
+▼
+┌─────────────────────────────────────────────────────┐
+│             Open Notebook (Container)               │
+│  - UI e API para notebooks e pesquisa local        │
+│  - Porta: 8502 (web) / 5055 (api)                  │
+└────────────────────┬────────────────────────────────┘
 │
 ▼
 ┌─────────────────────────────────────────────────────┐
 │                    Volumes Docker                   │
 │  - ollama_data: modelos baixados                   │
 │  - smarter_data: perfil de roteamento              │
+│  - surreal_data: dados do banco Open Notebook     │
+│  - open_notebook_data: arquivos do notebook        │
 └─────────────────────────────────────────────────────┘
 ```
 ---
@@ -144,13 +155,34 @@ Instalação e Execução
    https://localhost
    ```
    O webapp estará disponível em HTTPS com um certificado autoassinado local. O navegador pode mostrar um aviso de segurança, que é esperado em ambiente local.
-6. Teste a saúde do serviço:
+6. Acesse o Open Notebook:
+  ```
+   http://localhost:8502
+   ```
+   A interface estará disponível logo após o container subir. O backend já está integrado ao Ollama da sua stack.
+7. Teste a saúde do serviço:
   ```
    curl http://localhost:8080/health
    ```
    Deve retornar OK ou similar.
 
 ---
+
+Open Notebook e Ollama
+
+O Open Notebook agora faz parte da stack e se conecta automaticamente ao Ollama rodando no mesmo Compose. Para usar a interface:
+
+1. Acesse http://localhost:8502
+2. No painel de configuração, use o provedor Ollama com a URL `http://ollama:11434`
+3. Selecione um modelo disponível no Ollama, como `qwen3.5:2b`, `qwen2.5-coder:1.5b`, `phi3:mini`, `deepseek-r1:1.5b` ou `maternion/hy-mt2:1.8b`, todos baixados automaticamente na primeira execução do entrypoint.
+4. Crie um notebook e comece a importar documentos ou texto
+
+Se você quiser adicionar mais modelos ao Ollama:
+
+```bash
+docker exec ollama ollama pull qwen3.5:2b
+docker exec ollama ollama pull qwen2.5-coder:1.5b
+```
 
 Como Usar o Servidor
 
@@ -199,7 +231,8 @@ Modelos Incluídos e Justificativa
 | qwen3.5:2b | ~2 GB | Uso geral, equilíbrio entre velocidade e qualidade |
 | qwen2.5-coder:1.5b | ~1.5 GB | Especialista em revisão e geração de código |
 | phi3:mini | ~2.4 GB | Alternativa compacta para tarefas de instrução |
-| deepseekr1:1.5b | ~1.5 GB | Raciocínio lógico, matemática e resolução de problemas |
+| deepseek-r1:1.5b | ~1.5 GB | Raciocínio lógico, matemática e resolução de problemas |
+| maternion/hy-mt2:1.8b | ~2 GB | Modelo adicional para experimentos e comparações |
 
 A escolha desses modelos permite cobrir um amplo espectro de tarefas mantendo o consumo de RAM dentro do limite de 6 GB do container (um modelo por vez). Os modelos foram selecionados para garantir fluidez mesmo em hardware modesto.
 
@@ -220,7 +253,7 @@ Para manter os modelos atualizados mensalmente, adicione o seguinte cron job no 
 ```
 sudo crontab -e
 # Adicione a linha (executa todo dia 1 às 3h)
-0 3 1 * * /usr/bin/docker exec ollama ollama pull qwen3.5:2b && /usr/bin/docker exec ollama ollama pull qwen2.5-coder:1.5b && /usr/bin/docker exec ollama ollama pull phi3:mini && /usr/bin/docker exec ollama ollama pull deepseekr1:1.5b
+0 3 1 * * /usr/bin/docker exec ollama ollama pull qwen3.5:2b && /usr/bin/docker exec ollama ollama pull qwen2.5-coder:1.5b && /usr/bin/docker exec ollama ollama pull phi3:mini && /usr/bin/docker exec ollama ollama pull deepseek-r1:1.5b && /usr/bin/docker exec ollama ollama pull maternion/hy-mt2:1.8b
 ```
 
 Isso garante que novos patches e melhorias sejam incorporados sem intervenção manual.
