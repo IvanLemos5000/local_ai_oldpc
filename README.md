@@ -342,4 +342,4 @@ Referências
 | [Nginx](https://nginx.org) | Servidor web e proxy reverso |
 ---
 
-Última atualização: Julho 2026
+Última atualização: Agosto 2026
