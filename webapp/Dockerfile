@@ -3,6 +3,7 @@ FROM nginx:alpine
 RUN apk add --no-cache openssl bash
 
 COPY webapp/index.html /usr/share/nginx/html/index.html
+COPY webapp/settings.html /usr/share/nginx/html/settings.html
 COPY webapp/manifest.json /usr/share/nginx/html/manifest.json
 COPY webapp/service-worker.js /usr/share/nginx/html/service-worker.js
 COPY webapp/nginx/default.conf /etc/nginx/conf.d/default.conf

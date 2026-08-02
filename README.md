@@ -40,6 +40,13 @@ A solução emprega:
 
 Tudo configurado para rodar em segundo plano, consumindo poucos recursos e permitindo acesso pela rede local.
 
+### Funcionalidades recentes
+
+- Interface web com página de configurações acessível diretamente em `/settings.html`.
+- Fluxo de salvar e cancelar na tela de configurações, com mensagem de confirmação e retorno à página inicial.
+- Botão "Open Notebook" na tela inicial para abrir a interface do notebook em uma nova aba.
+- Webapp servido via nginx/HTTPS com roteamento correto também fora do localhost.
+
 ---
 
 ## Arquitetura do Projeto
@@ -177,6 +184,9 @@ O Open Notebook agora faz parte da stack e se conecta automaticamente ao Ollama 
 3. Selecione um modelo disponível no Ollama, como `qwen3.5:2b`, `qwen2.5-coder:1.5b`, `phi3:mini`, `deepseek-r1:1.5b` ou `maternion/hy-mt2:1.8b`, todos baixados automaticamente na primeira execução do entrypoint.
 4. Crie um notebook e comece a importar documentos ou texto
 
+Documentação oficial do Open Notebook:
+- https://github.com/lfnovo/open_notebook
+
 Se você quiser adicionar mais modelos ao Ollama:
 
 ```bash
@@ -193,6 +203,9 @@ O servidor expõe uma API compatível com o formato da OpenAI (Chat Completions)
 O webapp agora é servido pelo nginx em HTTPS com certificado autoassinado local. Ele também faz proxy das rotas do router e do Ollama para o mesmo domínio, permitindo que a lista de modelos seja carregada diretamente na interface.
 
 - Acesse: https://localhost
+- A página de configurações está disponível diretamente em `/settings.html` e pode ser usada também fora do localhost.
+- Na tela de configurações há botões para salvar e cancelar; ambos exibem uma mensagem de confirmação e retornam à página inicial.
+- Na tela inicial existe um botão para abrir o Open Notebook em uma nova aba na porta 8502.
 - O webapp usa o proxy `/api/ollama/` para consultar os modelos disponíveis no Ollama.
 - A lista de modelos é derivada inicialmente do entrypoint do Ollama e, em seguida, complementada com a resposta de tags do Ollama quando disponível.
 - A UI mostra o modelo ativo durante a resposta e usa um fluxo de streaming mais estável para respostas longas.
@@ -226,13 +239,13 @@ http://<IP_DO_SERVIDOR>
 
 Modelos Incluídos e Justificativa
 
-| Modelo | Tamanho | Finalidade | 
-|------------|---------------|---------------|
-| qwen3.5:2b | ~2 GB | Uso geral, equilíbrio entre velocidade e qualidade |
-| qwen2.5-coder:1.5b | ~1.5 GB | Especialista em revisão e geração de código |
-| phi3:mini | ~2.4 GB | Alternativa compacta para tarefas de instrução |
-| deepseek-r1:1.5b | ~1.5 GB | Raciocínio lógico, matemática e resolução de problemas |
-| maternion/hy-mt2:1.8b | ~2 GB | Modelo adicional para experimentos e comparações |
+| Modelo | Tamanho | Finalidade | Documentação |
+|------------|---------------|---------------|---------------|
+| qwen3.5:2b | ~2 GB | Uso geral, equilíbrio entre velocidade e qualidade | [Qwen](https://qwenlm.github.io/) |
+| qwen2.5-coder:1.5b | ~1.5 GB | Especialista em revisão e geração de código | [Qwen 2.5 Coder](https://qwenlm.github.io/) |
+| phi3:mini | ~2.4 GB | Alternativa compacta para tarefas de instrução | [Phi-3 Mini](https://huggingface.co/microsoft/Phi-3-mini-4k-instruct) |
+| deepseek-r1:1.5b | ~1.5 GB | Raciocínio lógico, matemática e resolução de problemas | [DeepSeek-R1](https://github.com/deepseek-ai/DeepSeek-R1) |
+| maternion/hy-mt2:1.8b | ~2 GB | Modelo adicional para experimentos e comparações | [Ollama - Hy-MT2](https://ollama.com/library/maternion/hy-mt2) |
 
 A escolha desses modelos permite cobrir um amplo espectro de tarefas mantendo o consumo de RAM dentro do limite de 6 GB do container (um modelo por vez). Os modelos foram selecionados para garantir fluidez mesmo em hardware modesto.
 
@@ -319,10 +332,12 @@ Referências
 |------------|-----------|
 | [Ollama](https://ollama.ai) | Servidor local de LLMs |
 | SmarterRouter | Roteador inteligente de modelos |
-| [Qwen3.5](https://qwenlm.github.io/) | Modelos de linguagem da Alibaba |
-| [Qwen2.5 Coder](https://github.com/QwenLM/Qwen2.5) | Especialista em código da Alibaba |
-| [DeepSeek R1](https://www.deepseek.com/) | Modelo de raciocínio lógico |
-| [Phi-3 Mini](https://huggingface.co/microsoft/Phi-3-mini) | Modelo compacto da Microsoft |
+| [Qwen](https://qwenlm.github.io/) | Documentação geral dos modelos Qwen |
+| [Qwen 2.5 Coder](https://qwenlm.github.io/) | Documentação do modelo Qwen 2.5 Coder |
+| [DeepSeek-R1](https://github.com/deepseek-ai/DeepSeek-R1) | Repositório oficial do modelo DeepSeek-R1 |
+| [Phi-3 Mini](https://huggingface.co/microsoft/Phi-3-mini-4k-instruct) | Modelo compacto da Microsoft |
+| [Ollama - Hy-MT2](https://ollama.com/library/maternion/hy-mt2) | Página do modelo Hy-MT2 no Ollama |
+| [Open Notebook](https://github.com/lfnovo/open_notebook) | Documentação e repositório do Open Notebook |
 | [Docker & Docker Compose](https://docker.com) | Orquestração de containers |
 | [Nginx](https://nginx.org) | Servidor web e proxy reverso |
 ---

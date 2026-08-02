@@ -2,6 +2,7 @@ const CACHE_NAME = 'ai-app-v4';
 const ASSETS = [
   '/',
   '/index.html',
+  '/settings.html',
   '/manifest.json',
   '/service-worker.js'
 ];

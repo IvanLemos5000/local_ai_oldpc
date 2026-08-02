@@ -164,6 +164,7 @@
     </div>
     <div class="footer">
         <button class="button primary" id="saveBtn">Salvar</button>
+        <button class="button secondary" id="cancelBtn">Cancelar</button>
         <button class="button secondary" id="testBtn">Testar conexão</button>
     </div>
 </div>
@@ -173,6 +174,7 @@
         const protocolSelect = document.getElementById('protocolSelect');
         const modelSelect = document.getElementById('modelSelect');
         const saveBtn = document.getElementById('saveBtn');
+        const cancelBtn = document.getElementById('cancelBtn');
         const testBtn = document.getElementById('testBtn');
         const backBtn = document.getElementById('backBtn');
         const statusNote = document.getElementById('statusNote');
@@ -202,10 +204,18 @@
         function saveSettings() {
             try {
                 localStorage.setItem('aiAppSettings', JSON.stringify(settings));
-                statusNote.textContent = 'Configurações salvas com sucesso!';
+                return true;
             } catch (e) {
                 statusNote.textContent = 'Erro ao salvar as configurações.';
+                return false;
             }
+        }
+
+        function redirectToHome(message) {
+            statusNote.textContent = message;
+            window.setTimeout(() => {
+                window.location.href = 'index.html';
+            }, 500);
         }
 
         function loadSettings() {
@@ -312,11 +322,17 @@
         saveBtn.addEventListener('click', () => {
             settings.serverUrl = formatServerUrl();
             settings.model = modelSelect.value || 'auto';
-            saveSettings();
+            if (saveSettings()) {
+                redirectToHome('Configurações salvas com sucesso! Redirecionando...');
+            }
+        });
+
+        cancelBtn.addEventListener('click', () => {
+            redirectToHome('Operação cancelada. Redirecionando...');
         });
 
         testBtn.addEventListener('click', testConnection);
-        backBtn.addEventListener('click', () => window.location.href = 'index.html');
+        backBtn.addEventListener('click', () => redirectToHome('Retornando para a página inicial...'));
 
         protocolSelect.addEventListener('change', () => {
             serverUrlInput.value = formatServerUrl();
