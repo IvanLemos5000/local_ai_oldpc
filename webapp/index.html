@@ -233,13 +233,14 @@
         <div class="header-actions">
             <span class="status" id="statusBadge">🔴 Offline</span>
             <button id="openSettingsBtn">Configurações</button>
+            <button id="openNotebookBtn">Open Notebook</button>
         </div>
     </div>
 
     <!-- Chat -->
     <div class="chat-area" id="chatArea">
         <div class="message assistant welcome">
-            Olá! Conecte-se ao roteador e comece a conversar.
+            Olá! Comece a conversar.
             <span class="model-tag">Assistente</span>
         </div>
     </div>
@@ -260,6 +261,7 @@
         const statusBadge = document.getElementById('statusBadge');
         const statusBanner = document.getElementById('statusBanner');
         const openSettingsBtn = document.getElementById('openSettingsBtn');
+        const openNotebookBtn = document.getElementById('openNotebookBtn');
 
         let isWaiting = false;
         let savedSettings = { serverUrl: '', model: 'auto' };
@@ -326,6 +328,11 @@
             if (message) {
                 statusBanner.textContent = message;
             }
+        }
+
+        function getOpenNotebookUrl() {
+            const host = window.location.hostname || 'localhost';
+            return `http://${host}:8502`;
         }
 
         async function checkStatus() {
@@ -533,6 +540,9 @@
 
         sendBtn.addEventListener('click', sendMessage);
         openSettingsBtn.addEventListener('click', () => window.location.href = 'settings.html');
+        openNotebookBtn.addEventListener('click', () => {
+            window.open(getOpenNotebookUrl(), '_blank', 'noopener,noreferrer');
+        });
 
         loadSettings();
         checkStatus();
