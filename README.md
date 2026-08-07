@@ -35,6 +35,7 @@ A solução emprega:
 - Ollama – servidor local para execução de LLMs.
 - SmarterRouter – roteador inteligente que analisa a pergunta e escolhe o modelo mais adequado (economizando recursos e melhorando a qualidade da resposta).
 - Open Notebook – interface para notebooks, busca e análise local com integração ao Ollama.
+- Prometheus, Node Exporter e cAdvisor – monitoramento de containers e métricas do sistema.
 - Docker Compose – orquestração simples e reproduzível.
 - Cron – atualização mensal automática dos modelos.
 
@@ -82,6 +83,14 @@ Tudo configurado para rodar em segundo plano, consumindo poucos recursos e permi
 │
 ▼
 ┌─────────────────────────────────────────────────────┐
+│              Monitoramento e Métricas               │
+│  - Prometheus: coleta e alerta de métricas         │
+│  - Node Exporter: métricas do host                  │
+│  - cAdvisor: métricas de containers Docker          │
+└────────────────────┬────────────────────────────────┘
+│
+▼
+┌─────────────────────────────────────────────────────┐
 │                    Volumes Docker                   │
 │  - ollama_data: modelos baixados                   │
 │  - smarter_data: perfil de roteamento              │
@@ -89,6 +98,18 @@ Tudo configurado para rodar em segundo plano, consumindo poucos recursos e permi
 │  - open_notebook_data: arquivos do notebook        │
 └─────────────────────────────────────────────────────┘
 ```
+---
+
+## Monitoramento
+
+A stack também inclui serviços de monitoramento para inspecionar o desempenho do host e dos containers:
+
+- Prometheus: disponível em http://localhost:9090
+- Node Exporter: disponível em http://localhost:9100
+- cAdvisor: disponível na porta configurada no docker-compose (ver `cadvisor` no arquivo `docker-compose.yml`)
+
+Esses componentes coletam métricas de uso de CPU, memória, rede, disco e containers para ajudar na observação do ambiente Docker.
+
 ---
 
 ## Requisitos Mínimos de Hardware
@@ -181,7 +202,7 @@ O Open Notebook agora faz parte da stack e se conecta automaticamente ao Ollama 
 
 1. Acesse http://localhost:8502
 2. No painel de configuração, use o provedor Ollama com a URL `http://ollama:11434`
-3. Selecione um modelo disponível no Ollama, como `qwen3.5:2b`, `qwen2.5-coder:1.5b`, `phi3:mini`, `deepseek-r1:1.5b` ou `maternion/hy-mt2:1.8b`, todos baixados automaticamente na primeira execução do entrypoint.
+3. Selecione um modelo disponível no Ollama, como `llama3.2:3b`, `qwen2.5-coder:7b-instruct`, `phi4:latest` ou `translategemma:4b`, todos baixados automaticamente na primeira execução do entrypoint.
 4. Crie um notebook e comece a importar documentos ou texto
 
 Documentação oficial do Open Notebook:
@@ -190,8 +211,7 @@ Documentação oficial do Open Notebook:
 Se você quiser adicionar mais modelos ao Ollama:
 
 ```bash
-docker exec ollama ollama pull qwen3.5:2b
-docker exec ollama ollama pull qwen2.5-coder:1.5b
+docker exec ollama ollama pull <nome_do_modelo>
 ```
 
 Como Usar o Servidor
@@ -223,7 +243,7 @@ curl -X POST http://<IP_DO_SERVIDOR>:8080/v1/chat/completions \
 ```
 
 · "model": "auto" → o SmarterRouter escolherá o melhor modelo.
-· Você também pode forçar um modelo específico: "model": "qwen2.5-coder:1.5b".
+· Você também pode forçar um modelo específico: "model": "qwen2.5-coder:7b-instruct".
 
 Integração com aplicações
 
@@ -232,22 +252,21 @@ Qualquer ferramenta que suporte a API da OpenAI pode apontar para http://<IP_DO_
 O webapp está disponível em:
 
 ```text
-http://<IP_DO_SERVIDOR>
+https://<IP_DO_SERVIDOR>
 ```
 
 ---
 
 Modelos Incluídos e Justificativa
 
-| Modelo | Tamanho | Finalidade | Documentação |
-|------------|---------------|---------------|---------------|
-| qwen3.5:2b | ~2 GB | Uso geral, equilíbrio entre velocidade e qualidade | [Qwen](https://qwenlm.github.io/) |
-| qwen2.5-coder:1.5b | ~1.5 GB | Especialista em revisão e geração de código | [Qwen 2.5 Coder](https://qwenlm.github.io/) |
-| phi3:mini | ~2.4 GB | Alternativa compacta para tarefas de instrução | [Phi-3 Mini](https://huggingface.co/microsoft/Phi-3-mini-4k-instruct) |
-| deepseek-r1:1.5b | ~1.5 GB | Raciocínio lógico, matemática e resolução de problemas | [DeepSeek-R1](https://github.com/deepseek-ai/DeepSeek-R1) |
-| maternion/hy-mt2:1.8b | ~2 GB | Modelo adicional para experimentos e comparações | [Ollama - Hy-MT2](https://ollama.com/library/maternion/hy-mt2) |
+| Modelo | Finalidade | Documentação |
+|------------|---------------|---------------|
+| llama3.2:3b | Uso geral, conversação e raciocínio | [Ollama - llama3.2](https://ollama.com/library/llama3.2/3b) |
+| qwen2.5-coder:7b-instruct | Especialista em revisão e geração de código | [Qwen 2.5 Coder](https://qwenlm.github.io/) |
+| phi4:latest | Alta qualidade para tarefas de instrução | [Ollama - Phi 4](https://ollama.ai) |
+| translategemma:4b | Versátil em tradução e compreensão de texto | [Ollama - Translategemma](https://ollama.ai) |
 
-A escolha desses modelos permite cobrir um amplo espectro de tarefas mantendo o consumo de RAM dentro do limite de 6 GB do container (um modelo por vez). Os modelos foram selecionados para garantir fluidez mesmo em hardware modesto.
+A escolha desses modelos permite cobrir um amplo espectro de tarefas mantendo o consumo de RAM dentro de limites moderados (apenas um modelo carregado por vez). Os modelos foram selecionados para garantir fluidez mesmo em hardware modesto.
 
 ---
 
@@ -266,7 +285,7 @@ Para manter os modelos atualizados mensalmente, adicione o seguinte cron job no 
 ```
 sudo crontab -e
 # Adicione a linha (executa todo dia 1 às 3h)
-0 3 1 * * /usr/bin/docker exec ollama ollama pull qwen3.5:2b && /usr/bin/docker exec ollama ollama pull qwen2.5-coder:1.5b && /usr/bin/docker exec ollama ollama pull phi3:mini && /usr/bin/docker exec ollama ollama pull deepseek-r1:1.5b && /usr/bin/docker exec ollama ollama pull maternion/hy-mt2:1.8b
+0 3 1 * * /usr/bin/docker exec ollama ollama pull llama3.2:3b && /usr/bin/docker exec ollama ollama pull qwen2.5-coder:7b-instruct && /usr/bin/docker exec ollama ollama pull phi4:latest && /usr/bin/docker exec ollama ollama pull translategemma:4b
 ```
 
 Isso garante que novos patches e melhorias sejam incorporados sem intervenção manual.
@@ -332,11 +351,13 @@ Referências
 |------------|-----------|
 | [Ollama](https://ollama.ai) | Servidor local de LLMs |
 | SmarterRouter | Roteador inteligente de modelos |
-| [Qwen](https://qwenlm.github.io/) | Documentação geral dos modelos Qwen |
 | [Qwen 2.5 Coder](https://qwenlm.github.io/) | Documentação do modelo Qwen 2.5 Coder |
-| [DeepSeek-R1](https://github.com/deepseek-ai/DeepSeek-R1) | Repositório oficial do modelo DeepSeek-R1 |
-| [Phi-3 Mini](https://huggingface.co/microsoft/Phi-3-mini-4k-instruct) | Modelo compacto da Microsoft |
-| [Ollama - Hy-MT2](https://ollama.com/library/maternion/hy-mt2) | Página do modelo Hy-MT2 no Ollama |
+| [Ollama - llama3.2](https://ollama.com/library/llama3.2/3b) | Página do modelo llama3.2 no Ollama |
+| [Ollama - Phi 4](https://ollama.ai) | Documentação do modelo Phi 4 |
+| [Ollama - Translategemma](https://ollama.ai) | Documentação do modelo Translategemma |
+| [Prometheus](https://prometheus.io/) | Monitoramento e coleta de métricas |
+| [Node Exporter](https://github.com/prometheus/node_exporter) | Exportador de métricas do sistema host |
+| [cAdvisor](https://github.com/google/cadvisor) | Monitoramento de containers Docker |
 | [Open Notebook](https://github.com/lfnovo/open_notebook) | Documentação e repositório do Open Notebook |
 | [Docker & Docker Compose](https://docker.com) | Orquestração de containers |
 | [Nginx](https://nginx.org) | Servidor web e proxy reverso |

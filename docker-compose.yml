@@ -13,8 +13,8 @@ services:
     deploy:
       resources:
         limits:
-          cpus: '2'
-          memory: 6G
+          cpus: '2.5'
+          memory: 7G
         # ------------------------------
         # 🔽 SEÇÃO PARA GPU (NVIDIA) – COMENTADA
         # Descomente as linhas abaixo se você tiver uma GPU NVIDIA compatível
@@ -32,7 +32,9 @@ services:
       - "11434:11434"
     environment:
       - OLLAMA_HOST=0.0.0.0
-      - OLLAMA_KEEP_ALIVE=5m
+      - OLLAMA_KEEP_ALIVE=10m
+      - OLLAMA_NUM_PARALLEL=1
+      - OLLAMA_MAX_LOADED_MODELS=1
       # Variáveis para GPU (opcionais, mas úteis)
       # - NVIDIA_VISIBLE_DEVICES=all
       # - NVIDIA_DRIVER_CAPABILITIES=compute,utility
@@ -61,17 +63,28 @@ services:
     ports:
       - "8080:11436"
     environment:
+      # Conexão com o Ollama
       - OLLAMA_BASE_URL=http://ollama:11434
       - ROUTER_OLLAMA_URL=http://ollama:11434
+      # Timeouts e limites
       - ROUTER_GENERATION_TIMEOUT=1800
       - ROUTER_REQUEST_TIMEOUT_SECONDS=1800
       - ROUTER_ROUTER_MAX_TOKENS=1024
+      # Otimizações de performance
+      - ROUTER_ENABLE_ASYNC_IO=true
+      - ROUTER_ENABLE_BATCHING=true
+      - ROUTER_ENABLE_PROMPT_CACHE=true
+      - ROUTER_CACHE_MAX_SIZE=500
+      - ROUTER_QUALITY_PREFERENCE=0.7
+      - ROUTER_CASCADING_ENABLED=true
+      - ROUTER_PINNED_MODEL=llama3.2:3b
+      - ROUTER_MODEL_FILTER=llama3.2:3b,phi4:latest,translategemma:4b,qwen2.5-coder:7b-instruct
       - LOG_LEVEL=info
     deploy:
       resources:
         limits:
-          cpus: '2'
-          memory: 6G
+          cpus: '1.5'
+          memory: 2G
     networks:
       - ai-net
     volumes:
@@ -140,12 +153,78 @@ services:
     networks:
       - ai-net
 
+  # ======================
+  # PROMETHEUS – Monitoramento
+  # ======================
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: prometheus
+    restart: unless-stopped
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+      - prometheus_data:/prometheus
+    ports:
+      - "9090:9090"
+    networks:
+      - ai-net
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+
+  # ======================
+  # NODE EXPORTER – Métricas do Sistema
+  # ======================
+  node-exporter:
+    image: prom/node-exporter:latest
+    container_name: node-exporter
+    restart: unless-stopped
+    ports:
+      - "9100:9100"
+    volumes:
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /:/rootfs:ro
+    command:
+      - '--path.procfs=/host/proc'
+      - '--path.sysfs=/host/sys'
+      - '--collector.filesystem.mount-points-exclude=^/(sys|proc|dev|host|etc)($$|/)'
+    networks:
+      - ai-net
+
+  # ======================
+  # CADVISOR – Métricas dos Containers
+  # ======================
+  cadvisor:
+    image: gcr.io/cadvisor/cadvisor:latest
+    container_name: cadvisor
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro
+      - /dev/disk/:/dev/disk:ro
+    privileged: true
+    devices:
+      - /dev/kmsg
+    networks:
+      - ai-net
+
+# ======================
+# VOLUMES
+# ======================
 volumes:
   ollama_data:
   smarter_data:
   surreal_data:
   open_notebook_data:
+  prometheus_data:
 
+# ======================
+# REDE
+# ======================
 networks:
   ai-net:
     driver: bridge
