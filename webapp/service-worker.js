@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ai-app-v4';
+const CACHE_NAME = 'ai-app-v5';
 const ASSETS = [
   '/',
   '/index.html',
@@ -38,10 +38,13 @@ self.addEventListener('fetch', event => {
   const isStaticFile = /\.(html|css|js|json|png|jpg|svg|ico)$/i.test(url.pathname);
 
   if (isDynamicApiRequest) {
-    event.respondWith(
-      fetch(request, { cache: 'no-store' })
-        .catch(() => caches.match('/index.html'))
-    );
+    if (request.method === 'GET') {
+      event.respondWith(
+        fetch(request, { cache: 'no-store' })
+      );
+      return;
+    }
+    // Don't intercept POST/PUT/PATCH/DELETE API calls; let them go directly to the network.
     return;
   }
 

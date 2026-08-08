@@ -421,7 +421,10 @@
 
                 const response = await fetch(url, {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'text/event-stream, application/x-ndjson, application/json, */*;q=0.1'
+                    },
                     body: JSON.stringify(payload)
                 });
 
@@ -443,12 +446,14 @@
                 modelTag.textContent = `modelo: ${model}`;
                 assistantDiv.appendChild(modelTag);
 
+                const contentType = (response.headers.get('content-type') || '').toLowerCase();
                 const reader = response.body?.getReader();
                 const decoder = new TextDecoder();
                 let fullContent = '';
                 let pendingContent = '';
                 let buffer = '';
                 let renderTimer = null;
+                let streamMode = 'json';
 
                 const flushPendingContent = () => {
                     if (!pendingContent) return;
@@ -467,47 +472,125 @@
                     }, 40);
                 };
 
-                if (!reader) {
-                    throw new Error('O servidor não retornou um stream de resposta.');
+                const parseSseEvent = (eventText) => {
+                    const lines = eventText.split(/\r?\n/);
+                    const dataLines = [];
+
+                    for (const line of lines) {
+                        const trimmed = line.trim();
+                        if (!trimmed) continue;
+                        if (trimmed.startsWith('data:')) {
+                            dataLines.push(trimmed.substring(5).trim());
+                        }
+                    }
+
+                    return dataLines.join('\n').trim();
+                };
+
+                const tryParseJson = (text) => {
+                    try {
+                        return JSON.parse(text);
+                    } catch (e) {
+                        return null;
+                    }
+                };
+
+                const consumeAsJson = async () => {
+                    const text = await response.text();
+                    if (!text) {
+                        throw new Error('O servidor retornou uma resposta vazia.');
+                    }
+                    const parsed = tryParseJson(text);
+                    if (!parsed) {
+                        throw new Error('Resposta do servidor não é JSON válido.');
+                    }
+                    const content = parsed.choices?.[0]?.message?.content || parsed.choices?.[0]?.delta?.content || parsed.choices?.[0]?.text || '';
+                    if (!content) {
+                        throw new Error('Resposta do servidor sem conteúdo válido.');
+                    }
+                    assistantDiv.textContent = content;
+                    assistantDiv.appendChild(modelTag);
+                    chatArea.scrollTop = chatArea.scrollHeight;
+                };
+
+                if (contentType.includes('text/event-stream')) {
+                    streamMode = 'sse';
+                } else if (contentType.includes('application/x-ndjson') || contentType.includes('application/json')) {
+                    streamMode = 'ndjson';
                 }
+
+                if (!reader || streamMode === 'json') {
+                    await consumeAsJson();
+                    return;
+                }
+
+                const processSseChunk = (chunk) => {
+                    buffer += chunk;
+                    const events = buffer.split(/\r?\n\r?\n/);
+                    buffer = events.pop() || '';
+                    for (const eventText of events) {
+                        const dataText = parseSseEvent(eventText);
+                        if (!dataText || dataText === '[DONE]') continue;
+                        const parsed = tryParseJson(dataText);
+                        if (!parsed) continue;
+                        const content = parsed.choices?.[0]?.delta?.content;
+                        if (content) {
+                            pendingContent += content;
+                            if (pendingContent.length >= 24 || /\s/.test(content) || content.includes('\n')) {
+                                flushPendingContent();
+                            } else {
+                                scheduleFlush();
+                            }
+                        }
+                    }
+                };
+
+                const processNdjsonChunk = (chunk) => {
+                    buffer += chunk;
+                    const lines = buffer.split(/\r?\n/);
+                    buffer = lines.pop() || '';
+                    for (const line of lines) {
+                        const trimmed = line.trim();
+                        if (!trimmed || trimmed === '[DONE]') continue;
+                        const parsed = tryParseJson(trimmed);
+                        if (!parsed) continue;
+                        const content = parsed.choices?.[0]?.delta?.content || parsed.choices?.[0]?.message?.content || parsed.choices?.[0]?.text;
+                        if (content) {
+                            pendingContent += content;
+                            if (pendingContent.length >= 24 || /\s/.test(content) || content.includes('\n')) {
+                                flushPendingContent();
+                            } else {
+                                scheduleFlush();
+                            }
+                        }
+                    }
+                };
 
                 while (true) {
                     const { done, value } = await reader.read();
                     if (done) break;
+                    if (value == null) break;
 
-                    const chunk = decoder.decode(value, { stream: true });
-                    buffer += chunk;
-                    const events = buffer.split(/\n\n/);
-                    buffer = events.pop() || '';
+                    const chunk = typeof value === 'string' ? value : decoder.decode(value, { stream: true });
+                    if (streamMode === 'sse') {
+                        processSseChunk(chunk);
+                    } else {
+                        processNdjsonChunk(chunk);
+                    }
+                }
 
-                    for (const eventText of events) {
-                        const lines = eventText.split(/\n/);
-                        let dataText = '';
-
-                        for (const line of lines) {
-                            const trimmed = line.trim();
-                            if (!trimmed) continue;
-                            if (trimmed.startsWith('data:')) {
-                                dataText = trimmed.substring(5).trim();
-                            }
+                if (buffer.trim()) {
+                    if (streamMode === 'sse') {
+                        const remaining = parseSseEvent(buffer);
+                        if (remaining && remaining !== '[DONE]') {
+                            const parsed = tryParseJson(remaining);
+                            const content = parsed?.choices?.[0]?.delta?.content || parsed?.choices?.[0]?.message?.content || parsed?.choices?.[0]?.text;
+                            if (content) pendingContent += content;
                         }
-
-                        if (!dataText || dataText === '[DONE]') continue;
-
-                        try {
-                            const parsed = JSON.parse(dataText);
-                            const content = parsed.choices?.[0]?.delta?.content;
-                            if (content) {
-                                pendingContent += content;
-                                if (pendingContent.length >= 24 || /\s/.test(content) || content.includes('\n')) {
-                                    flushPendingContent();
-                                } else {
-                                    scheduleFlush();
-                                }
-                            }
-                        } catch (e) {
-                            // ignorar linhas malformadas
-                        }
+                    } else {
+                        const parsed = tryParseJson(buffer.trim());
+                        const content = parsed?.choices?.[0]?.delta?.content || parsed?.choices?.[0]?.message?.content || parsed?.choices?.[0]?.text;
+                        if (content) pendingContent += content;
                     }
                 }
 
